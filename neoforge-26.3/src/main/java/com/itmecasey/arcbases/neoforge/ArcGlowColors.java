@@ -50,9 +50,11 @@ public final class ArcGlowColors {
                 return c == ArcGlowColor.CYAN ? 0xFFFFFFFF : (0xFF000000 | c.baseRgb());
             }
 
+            final Set<Property<?>> props = Set.of(prop);
+
             @Override
             public Set<Property<?>> relevantProperties() {
-                return Set.of(prop);
+                return props;
             }
         };
     }
@@ -65,9 +67,11 @@ public final class ArcGlowColors {
                 return c == ArcGlowColor.CYAN ? 0xFFFFFFFF : (0xFF000000 | c.baseRgb());
             }
 
+            final Set<Property<?>> props = Set.of(ArcHullBlock.COLOR);
+
             @Override
             public Set<Property<?>> relevantProperties() {
-                return Set.of(ArcHullBlock.COLOR);
+                return props;
             }
         };
     }

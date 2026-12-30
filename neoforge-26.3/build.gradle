@@ -26,6 +26,8 @@ sourceSets {
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 

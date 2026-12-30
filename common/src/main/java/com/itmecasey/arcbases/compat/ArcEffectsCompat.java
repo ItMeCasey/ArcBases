@@ -137,7 +137,7 @@ public final class ArcEffectsCompat {
             builder = HANDLES.width.invoke(builder, 1.55F);
             builder = HANDLES.intensity.invoke(builder, 1.35F);
             builder = HANDLES.speed.invoke(builder, 1.0F);
-            builder = HANDLES.life.invoke(builder, 34);
+            builder = HANDLES.life.invoke(builder, 46);
             builder = HANDLES.from.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(0)));
             for (int i = 1; i < pts.size(); i++) {
                 builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(i)));

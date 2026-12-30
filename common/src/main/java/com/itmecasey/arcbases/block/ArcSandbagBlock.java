@@ -35,6 +35,21 @@ public class ArcSandbagBlock extends Block {
     private static final VoxelShape FULL_S = Block.box(2.5, 0, 13.5, 13.5, 16, 16);
     private static final VoxelShape FULL_W = Block.box(0, 0, 2.5, 2.5, 16, 13.5);
     private static final VoxelShape FULL_E = Block.box(13.5, 0, 2.5, 16, 16, 13.5);
+    private static final VoxelShape[] HALF_SHAPES = buildShapes(false);
+    private static final VoxelShape[] FULL_SHAPES = buildShapes(true);
+
+    private static VoxelShape[] buildShapes(boolean tall) {
+        VoxelShape[] table = new VoxelShape[16];
+        for (int mask = 0; mask < 16; mask++) {
+            VoxelShape s = tall ? FULL_CORE : HALF_CORE;
+            if ((mask & 1) != 0) s = Shapes.or(s, tall ? FULL_N : HALF_N);
+            if ((mask & 2) != 0) s = Shapes.or(s, tall ? FULL_S : HALF_S);
+            if ((mask & 4) != 0) s = Shapes.or(s, tall ? FULL_W : HALF_W);
+            if ((mask & 8) != 0) s = Shapes.or(s, tall ? FULL_E : HALF_E);
+            table[mask] = s;
+        }
+        return table;
+    }
 
     public ArcSandbagBlock(Properties properties) {
         super(properties);
@@ -101,12 +116,10 @@ public class ArcSandbagBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        boolean tall = state.getValue(STACKED);
-        VoxelShape shape = tall ? FULL_CORE : HALF_CORE;
-        if (state.getValue(NORTH)) shape = Shapes.or(shape, tall ? FULL_N : HALF_N);
-        if (state.getValue(SOUTH)) shape = Shapes.or(shape, tall ? FULL_S : HALF_S);
-        if (state.getValue(WEST)) shape = Shapes.or(shape, tall ? FULL_W : HALF_W);
-        if (state.getValue(EAST)) shape = Shapes.or(shape, tall ? FULL_E : HALF_E);
-        return shape;
+        int mask = (state.getValue(NORTH) ? 1 : 0)
+                | (state.getValue(SOUTH) ? 2 : 0)
+                | (state.getValue(WEST) ? 4 : 0)
+                | (state.getValue(EAST) ? 8 : 0);
+        return state.getValue(STACKED) ? FULL_SHAPES[mask] : HALF_SHAPES[mask];
     }
 }

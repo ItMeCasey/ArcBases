@@ -2,7 +2,7 @@
   "loader": "neoforge:obj",
   "model": "arcbases:models/block/arc_ramp.obj",
   "flip_v": true,
-  "automatic_culling": false,
+  "automatic_culling": true,
   "textures": {
     "hull": "arcbases:block/obj_hull",
     "trim": "arcbases:block/obj_trim",

@@ -13,7 +13,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -40,9 +42,7 @@ import org.joml.Matrix4f;
 
 /**
  * Renders a TRUE semi-transparent ghost preview of the actual 3D block model
- * by copying every quad with reduced alpha (so you see cleanly through it!),
- * plus a bright directional arrow for rotatable blocks.
- * Press R (or Shift+R) to rotate 90 degrees; placement always matches the preview.
+ * with per-BlockState caching so building incurs near-zero per-frame GC overhead.
  */
 public final class ArcGhostPreview {
     private static final KeyMapping ROTATE_KEY = new KeyMapping(
@@ -51,7 +51,21 @@ public final class ArcGhostPreview {
             KeyMapping.Category.MISC
     );
     private static final float GHOST_ALPHA = 0.45F;
+    private static final Direction[] DIRS = Direction.values();
+    private static final QuadInstance GHOST_QUAD = createGhostQuad();
+    private static final Map<BlockState, CachedPreview> CACHE = new IdentityHashMap<>();
     private static boolean rotateWasDown;
+
+    private record CachedPreview(List<BlockStateModelPart> parts, float arrowY) {
+    }
+
+    private static QuadInstance createGhostQuad() {
+        QuadInstance qi = new QuadInstance();
+        qi.setColor(0x72B8E6FF);
+        qi.setLightCoords(0x00F000F0);
+        qi.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+        return qi;
+    }
 
     private ArcGhostPreview() {
     }
@@ -63,6 +77,31 @@ public final class ArcGhostPreview {
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ROTATE_KEY);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static CachedPreview getPreview(Minecraft mc, BlockState state, BlockPos pos) {
+        CachedPreview cached = CACHE.get(state);
+        if (cached != null) {
+            return cached;
+        }
+        BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(state);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42L), parts);
+        List<AABB> boxes = state.getShape(mc.level, pos, CollisionContext.of(mc.player)).toAabbs();
+        double maxY = 1.0;
+        if (!boxes.isEmpty()) {
+            maxY = 0.0;
+            for (int i = 0; i < boxes.size(); i++) {
+                double by = boxes.get(i).maxY;
+                if (by > maxY) {
+                    maxY = by;
+                }
+            }
+        }
+        cached = new CachedPreview(List.copyOf(parts), (float) maxY + 0.04F);
+        CACHE.put(state, cached);
+        return cached;
     }
 
     private static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
@@ -115,43 +154,37 @@ public final class ArcGhostPreview {
             state = state.setValue(ArcElectricDoorBlock.FACING, facing);
         }
 
-        BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(state);
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42L), parts);
-        if (parts.isEmpty()) {
+        CachedPreview preview = getPreview(mc, state, pos);
+        if (preview.parts.isEmpty()) {
             return;
         }
-
-        List<AABB> boxes = state.getShape(mc.level, pos, CollisionContext.of(mc.player)).toAabbs();
-        final float arrowY = (float) (boxes.isEmpty() ? 1.0 : boxes.stream().mapToDouble(b -> b.maxY).max().orElse(1.0)) + 0.04f;
-        final Direction arrowDir = facing;
-        final boolean showArrow = rotatable;
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
         PoseStack poses = event.getPoseStack();
 
         poses.pushPose();
         poses.translate(pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z);
 
-        // Truly semi-transparent dimmed real 3D model (overrides vertex alpha via QuadInstance + GhostAlphaConsumer!)
         event.getSubmitNodeCollector().submitCustomGeometry(poses, RenderTypes.translucentMovingBlock(), (pose, vc) -> {
             VertexConsumer ghostVc = new GhostAlphaConsumer(vc, GHOST_ALPHA);
-            QuadInstance qi = new QuadInstance();
-            qi.setColor(0x72B8E6FF);
-            qi.setLightCoords(0x00F000F0);
-            qi.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-            for (BlockStateModelPart part : parts) {
-                for (Direction d : Direction.values()) {
-                    for (var quad : part.getQuads(d)) {
-                        ghostVc.putBakedQuad(pose, quad, qi);
+            List<BlockStateModelPart> parts = preview.parts;
+            for (int p = 0; p < parts.size(); p++) {
+                BlockStateModelPart part = parts.get(p);
+                for (int i = 0; i < DIRS.length; i++) {
+                    var quads = part.getQuads(DIRS[i]);
+                    for (int q = 0; q < quads.size(); q++) {
+                        ghostVc.putBakedQuad(pose, quads.get(q), GHOST_QUAD);
                     }
                 }
-                for (var quad : part.getQuads(null)) {
-                    ghostVc.putBakedQuad(pose, quad, qi);
+                var quads = part.getQuads(null);
+                for (int q = 0; q < quads.size(); q++) {
+                    ghostVc.putBakedQuad(pose, quads.get(q), GHOST_QUAD);
                 }
             }
         });
 
-        if (showArrow) {
+        if (rotatable) {
+            final Direction arrowDir = facing;
+            final float arrowY = preview.arrowY;
             event.getSubmitNodeCollector().submitCustomGeometry(poses, RenderTypes.lightning(), (pose, vc) -> {
                 drawArrow(vc, pose.pose(), arrowDir, arrowY);
             });
@@ -175,31 +208,32 @@ public final class ArcGhostPreview {
 
     private static void drawArrow(VertexConsumer vc, Matrix4f mat, Direction forward, float y) {
         Direction side = forward.getClockWise();
-        arrowQuad(vc, mat, forward, side, y, -0.28f, 0.05f, 0.05f, 0.05f);
-        arrowQuad(vc, mat, forward, side, y, 0.05f, 0.16f, 0.34f, 0.0f);
+        arrowQuad(vc, mat, forward, side, y, -0.28F, 0.05F, 0.05F, 0.05F);
+        arrowQuad(vc, mat, forward, side, y, 0.05F, 0.16F, 0.34F, 0.0F);
     }
 
     private static void arrowQuad(VertexConsumer vc, Matrix4f mat, Direction forward, Direction side, float y,
                                   float from, float fromHalf, float to, float toHalf) {
-        float[][] corners = {{from, -fromHalf}, {to, -toHalf}, {to, toHalf}, {from, fromHalf}};
-        for (float[] c : corners) {
-            vc.addVertex(mat,
-                    0.5f + forward.getStepX() * c[0] + side.getStepX() * c[1],
-                    y,
-                    0.5f + forward.getStepZ() * c[0] + side.getStepZ() * c[1])
-                    .setColor(255, 245, 190, 230);
-        }
-        for (int i = corners.length - 1; i >= 0; i--) {
-            float[] c = corners[i];
-            vc.addVertex(mat,
-                    0.5f + forward.getStepX() * c[0] + side.getStepX() * c[1],
-                    y,
-                    0.5f + forward.getStepZ() * c[0] + side.getStepZ() * c[1])
-                    .setColor(255, 245, 190, 230);
-        }
+        float fx = forward.getStepX(), fz = forward.getStepZ();
+        float sx = side.getStepX(), sz = side.getStepZ();
+        // Front face
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, from, -fromHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, to, -toHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, to, toHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, from, fromHalf);
+        // Back face
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, from, fromHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, to, toHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, to, -toHalf);
+        emitArrowVert(vc, mat, fx, fz, sx, sz, y, from, -fromHalf);
     }
 
-    /** Wraps a VertexConsumer to force semi-transparent alpha on every emitted vertex. */
+    private static void emitArrowVert(VertexConsumer vc, Matrix4f mat, float fx, float fz, float sx, float sz,
+                                      float y, float along, float across) {
+        vc.addVertex(mat, 0.5F + fx * along + sx * across, y, 0.5F + fz * along + sz * across)
+                .setColor(255, 245, 190, 230);
+    }
+
     private static final class GhostAlphaConsumer implements VertexConsumer {
         private final VertexConsumer delegate;
         private final int alpha;

@@ -392,7 +392,7 @@ def build_jersey_barrier():
 
     # Arm N runs z=0.0..0.50 with exact K-rail profile (0.20/0.30/0.38/0.40, y=0.0/0.16/0.34/0.88/0.96)
     arm = ObjBuilder("arc_jersey_barrier_arm_n")
-    _jersey_extrude_z(arm, 0.0, 0.50, cap_front=True, cap_back=True)
+    _jersey_extrude_z(arm, 0.0, 0.50, cap_front=True, cap_back=False)
     arm.write()
 
 
@@ -509,7 +509,7 @@ def write_neoforge_overrides():
             "loader": "neoforge:obj",
             "model": f"{MODID}:models/block/{name}.obj",
             "flip_v": True,
-            "automatic_culling": False,
+            "automatic_culling": True,
             "textures": tex,
             "display": STANDARD_DISPLAY,
         }

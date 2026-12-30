@@ -28,7 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class ArcRibbonGlassBlock extends TransparentBlock {
     public static final EnumProperty<ArcGlowColor> COLOR = EnumProperty.create("color", ArcGlowColor.class);
-    private static final int WAVE_INTERVAL = 16;
+    private static final int WAVE_INTERVAL = 30;
 
     public ArcRibbonGlassBlock(Properties properties) {
         super(properties);

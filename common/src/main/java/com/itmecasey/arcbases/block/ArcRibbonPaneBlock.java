@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class ArcRibbonPaneBlock extends IronBarsBlock {
     public static final EnumProperty<ArcGlowColor> COLOR = EnumProperty.create("color", ArcGlowColor.class);
-    private static final int WAVE_INTERVAL = 16;
+    private static final int WAVE_INTERVAL = 30;
 
     public ArcRibbonPaneBlock(Properties properties) {
         super(properties);

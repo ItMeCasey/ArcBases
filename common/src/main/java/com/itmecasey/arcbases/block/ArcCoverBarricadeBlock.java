@@ -39,6 +39,20 @@ public class ArcCoverBarricadeBlock extends Block {
     private static final VoxelShape ARM_S = Block.box(3, 0, 13, 13, 12, 16);
     private static final VoxelShape ARM_W = Block.box(0, 0, 3, 3, 12, 13);
     private static final VoxelShape ARM_E = Block.box(13, 0, 3, 16, 12, 13);
+    private static final VoxelShape[] SHAPES = buildShapes();
+
+    private static VoxelShape[] buildShapes() {
+        VoxelShape[] table = new VoxelShape[16];
+        for (int mask = 0; mask < 16; mask++) {
+            VoxelShape s = CORE;
+            if ((mask & 1) != 0) s = Shapes.or(s, ARM_N);
+            if ((mask & 2) != 0) s = Shapes.or(s, ARM_S);
+            if ((mask & 4) != 0) s = Shapes.or(s, ARM_W);
+            if ((mask & 8) != 0) s = Shapes.or(s, ARM_E);
+            table[mask] = s;
+        }
+        return table;
+    }
 
     public ArcCoverBarricadeBlock(Properties properties) {
         super(properties);
@@ -110,11 +124,10 @@ public class ArcCoverBarricadeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        VoxelShape shape = CORE;
-        if (state.getValue(NORTH)) shape = Shapes.or(shape, ARM_N);
-        if (state.getValue(SOUTH)) shape = Shapes.or(shape, ARM_S);
-        if (state.getValue(WEST)) shape = Shapes.or(shape, ARM_W);
-        if (state.getValue(EAST)) shape = Shapes.or(shape, ARM_E);
-        return shape;
+        int mask = (state.getValue(NORTH) ? 1 : 0)
+                | (state.getValue(SOUTH) ? 2 : 0)
+                | (state.getValue(WEST) ? 4 : 0)
+                | (state.getValue(EAST) ? 8 : 0);
+        return SHAPES[mask];
     }
 }
