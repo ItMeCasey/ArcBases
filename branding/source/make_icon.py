@@ -72,15 +72,17 @@ def render_stack(size, model_entries, turned=(26, 38, 0), texture="textures/bloc
                 length = math.sqrt(sum(v * v for v in normal)) or 1.0
                 normal = [v / length for v in normal]
                 if normal[2] > 1e-6:
-                    shade = 1.0 if glows else (0.62 + 0.45 * max(0.0, sum(normal[k] * LIGHT[k] for k in range(3))))
-                    quads.append((tl, across, down, face["uv"], shade))
+                    # Bright Arc Turrets-style studio lighting: lift dark gunmetal so it pops off the night tile!
+                    lambert = max(0.0, sum(normal[k] * LIGHT[k] for k in range(3)))
+                    shade = 1.15 if glows else (0.88 + 0.62 * lambert)
+                    quads.append((tl, across, down, face["uv"], shade, glows))
 
     corners = [
         (tl[0] + a * across[0] + b * down[0], tl[1] + a * across[1] + b * down[1])
-        for tl, across, down, _, _ in quads for a in (0, 1) for b in (0, 1)
+        for tl, across, down, _, _, _ in quads for a in (0, 1) for b in (0, 1)
     ]
     xs, ys = [c[0] for c in corners], [c[1] for c in corners]
-    scale = (size * 0.96) / max(max(xs) - min(xs), max(ys) - min(ys))
+    scale = (size * 0.94) / max(max(xs) - min(xs), max(ys) - min(ys))
     left = size / 2 - scale * (max(xs) + min(xs)) / 2
     top = size / 2 + scale * (max(ys) + min(ys)) / 2
 
@@ -88,7 +90,7 @@ def render_stack(size, model_entries, turned=(26, 38, 0), texture="textures/bloc
     out, texels = image.load(), atlas.load()
     depth = [[-1e9] * size for _ in range(size)]
     glass = []
-    for tl, across, down, uv, shade in quads:
+    for tl, across, down, uv, shade, glows in quads:
         ox, oy = left + scale * tl[0], top - scale * tl[1]
         ax, ay, bx, by = scale * across[0], -scale * across[1], scale * down[0], -scale * down[1]
         det = ax * by - ay * bx
@@ -108,7 +110,16 @@ def render_stack(size, model_entries, turned=(26, 38, 0), texture="textures/bloc
                 u = (uv[0] + (uv[2] - uv[0]) * min(max(a, 0.001), 0.999)) / 16 * atlas.width
                 v = (uv[1] + (uv[3] - uv[1]) * min(max(b, 0.001), 0.999)) / 16 * atlas.height
                 r, g, bl_, alpha = texels[min(atlas.width - 1, int(u)), min(atlas.height - 1, int(v))]
-                color = (min(255, int(r * shade)), min(255, int(g * shade)), min(255, int(bl_ * shade)))
+                if glows:
+                    color = (min(255, int(r * 1.15)), min(255, int(g * 1.15)), min(255, int(bl_ * 1.15)))
+                else:
+                    # Subtle cool-steel lift so dark gunmetal reads as bright brushed metal like Arc Turrets
+                    lift = 14 if max(r, g, bl_) < 110 else 0
+                    color = (
+                        min(255, int(r * shade + lift)),
+                        min(255, int(g * shade + lift)),
+                        min(255, int(bl_ * shade + lift + 4)),
+                    )
                 if alpha == 255:
                     depth[y][x] = z
                     out[x, y] = color + (255,)
