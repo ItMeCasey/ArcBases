@@ -1,6 +1,6 @@
 # CurseForge Listing Kit — Arc Bases
 
-- **Project ID:** *(pending creation)*
+- **Project ID:** `1918301`
 - **Name:** Arc Bases
 - **Slug:** `arc-bases`
 - **Logo:** `branding/icon/icon_512.png` (3 options in `branding/icon/option_1.png`, `option_2.png`, `option_3.png`)
