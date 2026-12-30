@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+logoFile="icon.png"
+displayURL="https://itmecasey.com/wiki/arcbases/"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="[${forge_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[26.2,26.9)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="barelycore"
+    mandatory=true
+    versionRange="[${barelycore_version},)"
+    ordering="AFTER"
+    side="BOTH"
