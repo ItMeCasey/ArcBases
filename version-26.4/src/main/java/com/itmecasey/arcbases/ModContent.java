@@ -171,7 +171,7 @@ public final class ModContent {
         return block;
     }
 
-    private static BlockBehaviour.Properties blockProps(String name, MapColor color, float destroyTime, float explosionResistance, BlockSoundSet sound) {
+    private static BlockBehaviour.Properties blockProps(String name, MapColor color, float destroyTime, float explosionResistance, ResourceKey<BlockSoundSet> sound) {
         return BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id(name)))
                 .mapColor(color)
