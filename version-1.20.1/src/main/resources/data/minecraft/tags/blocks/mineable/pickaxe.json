@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "arcbases:arc_hull",
+    "arcbases:arc_ramp",
+    "arcbases:arc_roof_panel",
+    "arcbases:arc_roof_ridge",
+    "arcbases:arc_roof_corner",
+    "arcbases:arc_roof_eave",
+    "arcbases:arc_roof_skylight",
+    "arcbases:arc_solar_roof",
+    "arcbases:arc_catwalk",
+    "arcbases:arc_pillar",
+    "arcbases:arc_floor_hatch",
+    "arcbases:arc_grate",
+    "arcbases:arc_light_strip",
+    "arcbases:arc_ribbon_glass",
+    "arcbases:arc_ribbon_pane",
+    "arcbases:arc_bulkhead_door",
+    "arcbases:arc_blast_shutter",
+    "arcbases:arc_barbed_wire",
+    "arcbases:arc_jersey_barrier",
+    "arcbases:arc_cover_barricade",
+    "arcbases:arc_hull_trim",
+    "arcbases:arc_curved_wall",
+    "arcbases:arc_vent_duct",
+    "arcbases:arc_console",
+    "arcbases:arc_fortress_wall",
+    "arcbases:arc_wall_battlement",
+    "arcbases:arc_tower_base",
+    "arcbases:arc_tower_deck"
+  ]
+}

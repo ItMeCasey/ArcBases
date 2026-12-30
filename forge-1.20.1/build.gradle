@@ -15,6 +15,9 @@ sourceSets {
         java.srcDir '../version-1.20.1/src/main/java'
         resources.srcDir '../version-1.20.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
+        resources.exclude 'data/arcbases/loot_table/**'
+        resources.exclude 'data/arcbases/recipe/**'
+        resources.exclude 'data/minecraft/tags/block/**'
     }
     test {
         java.srcDir '../common/src/test/java'

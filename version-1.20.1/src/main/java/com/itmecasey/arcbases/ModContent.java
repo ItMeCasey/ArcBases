@@ -159,7 +159,7 @@ public final class ModContent {
     }
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(MODID, path);
+        return ResourceLocation.tryBuild(MODID, path);
     }
 
     private static <T extends Block> T put(String name, T block) {
