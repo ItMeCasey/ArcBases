@@ -1,10 +1,11 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "arcbases",
   "name": "Arc Bases",
   "repo": "ItMeCasey/ArcBases",
   "private": false,
   "approved": "go",
   "module": "neoforge-26.3",
-  "core": true
+  "core": true,
+  "tested_commit": "76eb1e50151b6747aee54d844c679e98ae01dbbb"
 }
