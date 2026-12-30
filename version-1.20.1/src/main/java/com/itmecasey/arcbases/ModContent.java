@@ -16,6 +16,8 @@ import com.itmecasey.arcbases.block.ArcRampBlock;
 import com.itmecasey.arcbases.block.ArcRibbonGlassBlock;
 import com.itmecasey.arcbases.block.ArcRibbonPaneBlock;
 import com.itmecasey.arcbases.block.ArcSandbagBlock;
+import com.itmecasey.arcbases.block.ArcShapeBlock;
+import net.minecraft.world.phys.shapes.Shapes;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -83,15 +85,22 @@ public final class ModContent {
         ARC_ROOF_PANEL = put(Names.ARC_ROOF_PANEL, new ArcFacingBlock(
                 blockProps(Names.ARC_ROOF_PANEL, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_ROOF_RIDGE = put(Names.ARC_ROOF_RIDGE, new ArcFacingBlock(
-                blockProps(Names.ARC_ROOF_RIDGE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+                blockProps(Names.ARC_ROOF_RIDGE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion(),
+                Block.box(0, 0, 0, 16, 10, 16)));
         ARC_ROOF_CORNER = put(Names.ARC_ROOF_CORNER, new ArcFacingBlock(
                 blockProps(Names.ARC_ROOF_CORNER, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_ROOF_EAVE = put(Names.ARC_ROOF_EAVE, new ArcFacingBlock(
-                blockProps(Names.ARC_ROOF_EAVE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
-        ARC_ROOF_SKYLIGHT = put(Names.ARC_ROOF_SKYLIGHT, new Block(
-                blockProps(Names.ARC_ROOF_SKYLIGHT, MapColor.COLOR_LIGHT_BLUE, 2.0F, 32.0F, SoundType.GLASS).lightLevel(s -> 10).noOcclusion()));
-        ARC_SOLAR_ROOF = put(Names.ARC_SOLAR_ROOF, new Block(
-                blockProps(Names.ARC_SOLAR_ROOF, MapColor.COLOR_BLUE, 3.5F, 80.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+                blockProps(Names.ARC_ROOF_EAVE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion(),
+                Shapes.or(Block.box(0, 10, 0, 16, 16, 16), Block.box(0, 0, 8, 16, 10, 16)),
+                Shapes.or(Block.box(0, 10, 0, 16, 16, 16), Block.box(0, 0, 0, 8, 10, 16)),
+                Shapes.or(Block.box(0, 10, 0, 16, 16, 16), Block.box(0, 0, 0, 16, 10, 8)),
+                Shapes.or(Block.box(0, 10, 0, 16, 16, 16), Block.box(8, 0, 0, 16, 10, 16))));
+        ARC_ROOF_SKYLIGHT = put(Names.ARC_ROOF_SKYLIGHT, new ArcShapeBlock(
+                blockProps(Names.ARC_ROOF_SKYLIGHT, MapColor.COLOR_LIGHT_BLUE, 2.0F, 32.0F, SoundType.GLASS).lightLevel(s -> 10).noOcclusion(),
+                Block.box(0, 9.6, 0, 16, 16, 16)));
+        ARC_SOLAR_ROOF = put(Names.ARC_SOLAR_ROOF, new ArcShapeBlock(
+                blockProps(Names.ARC_SOLAR_ROOF, MapColor.COLOR_BLUE, 3.5F, 80.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion(),
+                Block.box(0, 0, 0, 16, 9.6, 16)));
         ARC_CATWALK = put(Names.ARC_CATWALK, new ArcCatwalkBlock(
                 blockProps(Names.ARC_CATWALK, MapColor.METAL, 2.5F, 40.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_PILLAR = put(Names.ARC_PILLAR, new ArcPillarBlock(
@@ -100,7 +109,7 @@ public final class ModContent {
                 blockProps(Names.ARC_FLOOR_HATCH, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_GRATE = put(Names.ARC_GRATE, new ArcGrateBlock(
                 blockProps(Names.ARC_GRATE, MapColor.METAL, 2.5F, 40.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
-        ARC_VENT_DUCT = put(Names.ARC_VENT_DUCT, new Block(
+        ARC_VENT_DUCT = put(Names.ARC_VENT_DUCT, new ArcFacingBlock(
                 blockProps(Names.ARC_VENT_DUCT, MapColor.METAL, 3.0F, 60.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_LIGHT_STRIP = put(Names.ARC_LIGHT_STRIP, new ArcLightStripBlock(
                 blockProps(Names.ARC_LIGHT_STRIP, MapColor.COLOR_CYAN, 1.5F, 18.0F, SoundType.GLASS).lightLevel(s -> 15).noOcclusion()));
