@@ -35,6 +35,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.IEventBus;
+// core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,6 +46,7 @@ import org.joml.Matrix4f;
  * with per-BlockState caching so building incurs near-zero per-frame GC overhead.
  */
 public final class ArcGhostPreview {
+    // core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
     private static final KeyMapping ROTATE_KEY = new KeyMapping(
             "key.arcbases.rotate",
             InputConstants.KEY_R,
@@ -72,9 +74,11 @@ public final class ArcGhostPreview {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ArcGhostPreview::onRegisterKeys);
+        // core-bypass: SubmitCustomGeometryEvent has no BarelyCore hook yet
         NeoForge.EVENT_BUS.addListener(ArcGhostPreview::onSubmitGeometry);
     }
 
+    // core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(ROTATE_KEY);
     }
