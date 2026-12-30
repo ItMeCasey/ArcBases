@@ -423,10 +423,10 @@ def m_light_strip():
     ]
 
 
-def m_door_frame(is_shutter=False):
+def m_door_frame(is_shutter=False, opened=False):
     # Static heavy bulkhead frame (lower half; upper half mirrors cleanly via blockstate)
     mat_accent = "hazard" if is_shutter else "copper"
-    return [
+    e = [
         box([0, 0, 5.2], [2.4, 16, 10.8], "metal"),
         box([13.6, 0, 5.2], [16, 16, 10.8], "metal"),
         box([0.2, 0.04, 4.6], [2.6, 1.5, 11.4], "trim"),
@@ -437,11 +437,34 @@ def m_door_frame(is_shutter=False):
         box([0.6, 10.0, 10.8], [1.9, 13.5, 11.3], mat_accent),
         box([14.1, 10.0, 10.8], [15.4, 13.5, 11.3], mat_accent),
     ]
+    if not opened:
+        if not is_shutter:
+            # Closed sliding double leaves
+            e += [
+                box([2.4, 0.82, 6.6], [7.9, 15.98, 9.4], "hull"),
+                box([8.1, 0.82, 6.6], [13.6, 15.98, 9.4], "hull"),
+                box([7.2, 4.0, 6.2], [7.88, 12.0, 6.58], "trim"),
+                box([8.12, 4.0, 6.2], [8.8, 12.0, 6.58], "trim"),
+            ]
+        else:
+            # Closed ribbed blast shutter slats
+            for i in range(4):
+                y0 = 0.82 + i * 3.78
+                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.2, 9.3], "metal" if i % 2 == 0 else "dark"))
+            e.append(box([2.42, 0.82, 6.38], [13.58, 2.4, 6.68], "hazard"))
+    else:
+        if not is_shutter:
+            # Retracted leaf edges tucked into the jambs
+            e += [
+                box([2.42, 0.82, 6.6], [3.5, 15.98, 9.4], "hull"),
+                box([12.5, 0.82, 6.6], [13.58, 15.98, 9.4], "hull"),
+            ]
+    return e
 
 
-def m_door_frame_upper(is_shutter=False):
+def m_door_frame_upper(is_shutter=False, opened=False):
     mat_accent = "hazard" if is_shutter else "copper"
-    return [
+    e = [
         box([0, 0, 5.2], [2.4, 12.6, 10.8], "metal"),
         box([13.6, 0, 5.2], [16, 12.6, 10.8], "metal"),
         box([0, 12.6, 4.8], [16, 16, 11.2], "trim"),
@@ -451,24 +474,31 @@ def m_door_frame_upper(is_shutter=False):
         box([0.6, 3.0, 4.7], [1.9, 6.5, 5.2], mat_accent),
         box([14.1, 3.0, 4.7], [15.4, 6.5, 5.2], mat_accent),
     ]
+    if not opened:
+        if not is_shutter:
+            e += [
+                box([2.4, 0.02, 6.6], [7.9, 11.38, 9.4], "hull"),
+                box([8.1, 0.02, 6.6], [13.6, 11.38, 9.4], "hull"),
+                box([4.2, 7.6, 6.18], [11.8, 8.8, 6.58], "cyan", True),
+            ]
+        else:
+            for i in range(3):
+                y0 = 0.02 + i * 3.78
+                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.2, 9.3], "metal" if i % 2 == 0 else "dark"))
+    else:
+        if not is_shutter:
+            e += [
+                box([2.42, 0.02, 6.6], [3.5, 11.38, 9.4], "hull"),
+                box([12.5, 0.02, 6.6], [13.58, 11.38, 9.4], "hull"),
+            ]
+        else:
+            # Rolled shutter bottom lip peeking under the header
+            e.append(box([2.42, 9.8, 6.38], [13.58, 11.38, 6.68], "hazard"))
+    return e
 
 
 def m_door_item(is_shutter=False):
-    e = m_door_frame(is_shutter)
-    if not is_shutter:
-        e += [
-            box([2.4, 0.8, 6.6], [7.9, 16, 9.4], "hull"),
-            box([8.1, 0.8, 6.6], [13.6, 16, 9.4], "hull"),
-            box([7.3, 4.0, 6.2], [7.9, 12.0, 6.6], "trim"),
-            box([8.1, 4.0, 6.2], [8.7, 12.0, 6.6], "trim"),
-            box([4.2, 12.5, 6.1], [11.8, 13.6, 6.6], "cyan", True),
-        ]
-    else:
-        for i in range(4):
-            y0 = 0.8 + i * 3.8
-            e.append(box([2.4, y0, 6.7], [13.6, y0 + 3.2, 9.3], "metal" if i % 2 == 0 else "dark"))
-        e.append(box([2.4, 0.8, 6.4], [13.6, 2.4, 6.7], "hazard"))
-    return e
+    return m_door_frame(is_shutter, False)
 
 
 def m_sandbag_core(stacked=False):
@@ -602,11 +632,15 @@ def main():
         "arc_floor_hatch_open": m_floor_hatch(True),
         "arc_grate": m_grate(),
         "arc_light_strip": m_light_strip(),
-        "arc_bulkhead_door_lower": m_door_frame(False),
-        "arc_bulkhead_door_upper": m_door_frame_upper(False),
+        "arc_bulkhead_door_lower": m_door_frame(False, False),
+        "arc_bulkhead_door_lower_open": m_door_frame(False, True),
+        "arc_bulkhead_door_upper": m_door_frame_upper(False, False),
+        "arc_bulkhead_door_upper_open": m_door_frame_upper(False, True),
         "arc_bulkhead_door_item": m_door_item(False),
-        "arc_blast_shutter_lower": m_door_frame(True),
-        "arc_blast_shutter_upper": m_door_frame_upper(True),
+        "arc_blast_shutter_lower": m_door_frame(True, False),
+        "arc_blast_shutter_lower_open": m_door_frame(True, True),
+        "arc_blast_shutter_upper": m_door_frame_upper(True, False),
+        "arc_blast_shutter_upper_open": m_door_frame_upper(True, True),
         "arc_blast_shutter_item": m_door_item(True),
         "arc_sandbag_core": m_sandbag_core(False),
         "arc_sandbag_arm_n": m_sandbag_arm_n(False),
@@ -768,12 +802,14 @@ def main():
         ]
     })
 
-    # 9. Electric doors
+    # 9. Electric doors (with open & closed visual states!)
     for door in ("arc_bulkhead_door", "arc_blast_shutter"):
         dv = {}
         for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-            dv[f"facing={facing},half=lower"] = {"model": f"{MODID}:block/{door}_lower", "y": y}
-            dv[f"facing={facing},half=upper"] = {"model": f"{MODID}:block/{door}_upper", "y": y}
+            dv[f"facing={facing},half=lower,open=false"] = {"model": f"{MODID}:block/{door}_lower", "y": y}
+            dv[f"facing={facing},half=lower,open=true"] = {"model": f"{MODID}:block/{door}_lower_open", "y": y}
+            dv[f"facing={facing},half=upper,open=false"] = {"model": f"{MODID}:block/{door}_upper", "y": y}
+            dv[f"facing={facing},half=upper,open=true"] = {"model": f"{MODID}:block/{door}_upper_open", "y": y}
         write_json(ASSETS / "blockstates" / f"{door}.json", {"variants": dv})
 
     # 10. arc_sandbag (stackable + auto-connect)
@@ -857,6 +893,27 @@ def main():
                             "condition": "minecraft:block_state_property",
                             "block": f"{MODID}:{block}",
                             "properties": {"half": "lower"},
+                        }],
+                    }],
+                    "conditions": [{"condition": "minecraft:survives_explosion"}],
+                }],
+            })
+        elif block == "arc_sandbag":
+            write_json(DATA / "loot_table" / "blocks" / f"{block}.json", {
+                "type": "minecraft:block",
+                "pools": [{
+                    "rolls": 1,
+                    "entries": [{
+                        "type": "minecraft:item",
+                        "name": f"{MODID}:{block}",
+                        "functions": [{
+                            "function": "minecraft:set_count",
+                            "count": 2,
+                            "conditions": [{
+                                "condition": "minecraft:block_state_property",
+                                "block": f"{MODID}:{block}",
+                                "properties": {"stacked": "true"},
+                            }],
                         }],
                     }],
                     "conditions": [{"condition": "minecraft:survives_explosion"}],

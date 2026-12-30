@@ -38,6 +38,7 @@ public class ArcDoorBlockEntity extends BlockEntity {
     private static final String TAG_COLOR = "GlowColor";
     private static final String TAG_MANUAL_OPEN = "ManualOpen";
     private static final String TAG_OPEN = "Open";
+    private static final String TAG_STATUS = "Status";
 
     private UUID owner;
     private DoorMode mode = DoorMode.PROXIMITY;
@@ -102,8 +103,6 @@ public class ArcDoorBlockEntity extends BlockEntity {
 
     public void toggleManual(Level level, BlockPos pos) {
         manualOpen = !manualOpen;
-        consumeMoveEnergy();
-        updateOpenState(level, pos, manualOpen);
         sync();
     }
 
@@ -198,6 +197,7 @@ public class ArcDoorBlockEntity extends BlockEntity {
         out.putString(TAG_COLOR, glowColor.id());
         out.putBoolean(TAG_MANUAL_OPEN, manualOpen);
         out.putBoolean(TAG_OPEN, open);
+        out.putString(TAG_STATUS, statusColor.name());
     }
 
     @Override
@@ -212,11 +212,19 @@ public class ArcDoorBlockEntity extends BlockEntity {
             } catch (IllegalArgumentException ignored) {
                 owner = null;
             }
+        } else {
+            owner = null;
         }
         mode = DoorMode.fromId(in.getStringOr(TAG_MODE, DoorMode.PROXIMITY.id()));
         glowColor = ArcGlowColor.fromDyeName(in.getStringOr(TAG_COLOR, ArcGlowColor.CYAN.id()));
         manualOpen = in.getBooleanOr(TAG_MANUAL_OPEN, false);
         open = in.getBooleanOr(TAG_OPEN, false);
+        String statusStr = in.getStringOr(TAG_STATUS, DoorStateLogic.StatusColor.RED.name());
+        try {
+            statusColor = DoorStateLogic.StatusColor.valueOf(statusStr);
+        } catch (IllegalArgumentException ignored) {
+            statusColor = DoorStateLogic.StatusColor.RED;
+        }
         openProgress = open ? 1.0F : 0.0F;
         prevOpenProgress = openProgress;
     }

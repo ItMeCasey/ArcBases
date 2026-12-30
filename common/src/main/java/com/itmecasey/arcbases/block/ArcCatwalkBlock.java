@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Industrial grated Arc walkway that automatically adds railings on open horizontal edges. */
@@ -23,6 +24,10 @@ public class ArcCatwalkBlock extends Block {
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
 
     private static final VoxelShape DECK = Block.box(0, 0, 0, 16, 2.5, 16);
+    private static final VoxelShape RAIL_N = Block.box(0, 2.5, 0, 16, 16, 1.8);
+    private static final VoxelShape RAIL_S = Block.box(0, 2.5, 14.2, 16, 16, 16);
+    private static final VoxelShape RAIL_W = Block.box(0, 2.5, 0, 1.8, 16, 16);
+    private static final VoxelShape RAIL_E = Block.box(14.2, 2.5, 0, 16, 16, 16);
 
     public ArcCatwalkBlock(Properties properties) {
         super(properties);
@@ -77,6 +82,11 @@ public class ArcCatwalkBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return DECK;
+        VoxelShape shape = DECK;
+        if (!state.getValue(NORTH)) shape = Shapes.or(shape, RAIL_N);
+        if (!state.getValue(SOUTH)) shape = Shapes.or(shape, RAIL_S);
+        if (!state.getValue(WEST)) shape = Shapes.or(shape, RAIL_W);
+        if (!state.getValue(EAST)) shape = Shapes.or(shape, RAIL_E);
+        return shape;
     }
 }
