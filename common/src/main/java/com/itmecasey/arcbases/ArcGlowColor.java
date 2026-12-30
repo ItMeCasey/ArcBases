@@ -1,10 +1,12 @@
 package com.itmecasey.arcbases;
 
+import net.minecraft.util.StringRepresentable;
+
 /**
  * Shared 16-color dyeable glow palette for Arc Bases ribbons, light strips, cover trim, and door accents.
  * Default is index 0 ({@link #CYAN}, matching the signature Arc cyan {@code #2EC4D6}).
  */
-public enum ArcGlowColor {
+public enum ArcGlowColor implements StringRepresentable {
     CYAN("cyan", 0x2EC4D6, 0xB4F6FF),
     BLUE("blue", 0x3A86FF, 0xA8CEFF),
     LIGHT_BLUE("light_blue", 0x56CFE1, 0xCCF4FF),
@@ -33,6 +35,11 @@ public enum ArcGlowColor {
     }
 
     public String id() {
+        return id;
+    }
+
+    @Override
+    public String getSerializedName() {
         return id;
     }
 
