@@ -1,9 +1,7 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_glass"
-      }
+  "variants": {
+    "": {
+      "model": "arcbases:block/arc_ribbon_glass"
     }
-  ]
+  }
 }

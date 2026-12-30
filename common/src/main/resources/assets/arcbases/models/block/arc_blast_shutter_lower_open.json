@@ -499,7 +499,8 @@
             3.65625,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -508,7 +509,8 @@
             3.65625,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -517,7 +519,8 @@
             3.984375,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -526,7 +529,8 @@
             3.984375,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -535,7 +539,8 @@
             15.359375,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -544,7 +549,8 @@
             15.359375,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         }
       },
       "light_emission": 15
@@ -568,7 +574,8 @@
             3.65625,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -577,7 +584,8 @@
             3.65625,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -586,7 +594,8 @@
             3.984375,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -595,7 +604,8 @@
             3.984375,
             5.890625
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -604,7 +614,8 @@
             15.359375,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -613,7 +624,8 @@
             15.359375,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         }
       },
       "light_emission": 15

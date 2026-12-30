@@ -1,19 +1,39 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "arcbases:block/arc_fortress_wall"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_fortress_wall"
+      }
     },
-    "facing=east": {
-      "model": "arcbases:block/arc_fortress_wall",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_fortress_wall",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "arcbases:block/arc_fortress_wall",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_fortress_wall",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "arcbases:block/arc_fortress_wall",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_fortress_wall",
+        "y": 270
+      }
     }
-  }
+  ]
 }

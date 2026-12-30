@@ -1247,7 +1247,8 @@
             4.421875,
             5.953125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -1256,7 +1257,8 @@
             4.421875,
             5.953125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -1265,7 +1267,8 @@
             7.6875,
             5.953125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -1274,7 +1277,8 @@
             7.6875,
             5.953125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -1283,7 +1287,8 @@
             10.421875,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -1292,7 +1297,8 @@
             10.421875,
             6.03125
           ],
-          "texture": "#atlas"
+          "texture": "#atlas",
+          "tintindex": 0
         }
       },
       "light_emission": 15

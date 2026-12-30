@@ -13,6 +13,7 @@ public final class NeoForgeEntry {
         ArcBases.init();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ArcGhostPreview.register(modBus);
+            ArcGlowColors.register(modBus);
         }
         if (System.getenv("MOD_SELFTEST") != null) {
             try {

@@ -182,7 +182,10 @@ def bake(models, atlas_name="arcbases_atlas"):
             for f in FACES:
                 w, h = face_size(e, f)
                 x, y = spots[(e["material"], w, h)]
-                faces[f] = {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#atlas"}
+                face_entry = {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#atlas"}
+                if e["material"] in ("cyan", "cyan_bright") or name.startswith("arc_hull_"):
+                    face_entry["tintindex"] = 0
+                faces[f] = face_entry
             el = {"from": [round(v, 3) for v in e["from"]], "to": [round(v, 3) for v in e["to"]], "faces": faces}
             if e["glows"]:
                 el["light_emission"] = 15
@@ -1239,22 +1242,22 @@ def main():
 
     for rot_block in ("arc_ramp", "arc_roof_panel", "arc_roof_ridge", "arc_roof_corner", "arc_roof_eave", "arc_curved_wall", "arc_vent_duct", "arc_fortress_wall", "arc_wall_battlement"):
         write_json(ASSETS / "blockstates" / f"{rot_block}.json", {
-            "variants": {
-                "facing=north": {"model": f"{MODID}:block/{rot_block}"},
-                "facing=east": {"model": f"{MODID}:block/{rot_block}", "y": 90},
-                "facing=south": {"model": f"{MODID}:block/{rot_block}", "y": 180},
-                "facing=west": {"model": f"{MODID}:block/{rot_block}", "y": 270},
-            }
+            "multipart": [
+                {"when": {"facing": "north"}, "apply": {"model": f"{MODID}:block/{rot_block}"}},
+                {"when": {"facing": "east"}, "apply": {"model": f"{MODID}:block/{rot_block}", "y": 90}},
+                {"when": {"facing": "south"}, "apply": {"model": f"{MODID}:block/{rot_block}", "y": 180}},
+                {"when": {"facing": "west"}, "apply": {"model": f"{MODID}:block/{rot_block}", "y": 270}},
+            ]
         })
 
     # Console model front faces +Z (south), so rotate blockstate +180° so screens always face the player!
     write_json(ASSETS / "blockstates" / "arc_console.json", {
-        "variants": {
-            "facing=north": {"model": f"{MODID}:block/arc_console", "y": 180},
-            "facing=east": {"model": f"{MODID}:block/arc_console", "y": 270},
-            "facing=south": {"model": f"{MODID}:block/arc_console", "y": 0},
-            "facing=west": {"model": f"{MODID}:block/arc_console", "y": 90},
-        }
+        "multipart": [
+            {"when": {"facing": "north"}, "apply": {"model": f"{MODID}:block/arc_console", "y": 180}},
+            {"when": {"facing": "east"}, "apply": {"model": f"{MODID}:block/arc_console", "y": 270}},
+            {"when": {"facing": "south"}, "apply": {"model": f"{MODID}:block/arc_console", "y": 0}},
+            {"when": {"facing": "west"}, "apply": {"model": f"{MODID}:block/arc_console", "y": 90}},
+        ]
     })
 
     for simple_block in ("arc_roof_skylight", "arc_solar_roof", "arc_grate", "arc_ribbon_glass", "arc_hull_trim", "arc_tower_base", "arc_tower_deck"):
@@ -1289,14 +1292,14 @@ def main():
     write_json(ASSETS / "blockstates" / "arc_floor_hatch.json", {"variants": hatch_variants})
 
     write_json(ASSETS / "blockstates" / "arc_light_strip.json", {
-        "variants": {
-            "facing=down": {"model": f"{MODID}:block/arc_light_strip"},
-            "facing=up": {"model": f"{MODID}:block/arc_light_strip", "x": 180},
-            "facing=north": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 180},
-            "facing=south": {"model": f"{MODID}:block/arc_light_strip", "x": 90},
-            "facing=west": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 90},
-            "facing=east": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 270},
-        }
+        "multipart": [
+            {"when": {"facing": "down"}, "apply": {"model": f"{MODID}:block/arc_light_strip"}},
+            {"when": {"facing": "up"}, "apply": {"model": f"{MODID}:block/arc_light_strip", "x": 180}},
+            {"when": {"facing": "north"}, "apply": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 180}},
+            {"when": {"facing": "south"}, "apply": {"model": f"{MODID}:block/arc_light_strip", "x": 90}},
+            {"when": {"facing": "west"}, "apply": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 90}},
+            {"when": {"facing": "east"}, "apply": {"model": f"{MODID}:block/arc_light_strip", "x": 90, "y": 270}},
+        ]
     })
 
     write_json(ASSETS / "blockstates" / "arc_ribbon_pane.json", {
