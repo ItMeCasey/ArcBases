@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IHI",
+    "HCH",
+    "IHI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "arcbases:arc_hull",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "arcbases:arc_tower_base",
+    "count": 4
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "H H",
+    "HHH"
+  ],
+  "key": {
+    "H": "arcbases:arc_hull"
+  },
+  "result": {
+    "id": "arcbases:arc_wall_battlement",
+    "count": 6
+  }
+}

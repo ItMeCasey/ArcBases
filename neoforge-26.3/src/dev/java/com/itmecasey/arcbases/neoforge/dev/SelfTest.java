@@ -38,8 +38,8 @@ public final class SelfTest {
         try {
             ServerLevel level = server.overworld();
             check("server started with " + ModInfo.ID + " loaded", level != null);
-            check("all 15 blocks registered", ModContent.blocks().size() == Names.BLOCKS.size() && Names.BLOCKS.size() == 15);
-            check("all 15 items registered", ModContent.items().size() == Names.BLOCKS.size());
+            check("all 29 blocks registered", ModContent.blocks().size() == Names.BLOCKS.size() && Names.BLOCKS.size() == 29);
+            check("all 29 items registered", ModContent.items().size() == Names.BLOCKS.size());
 
             BlockPos base = new BlockPos(0, 120, 0);
 

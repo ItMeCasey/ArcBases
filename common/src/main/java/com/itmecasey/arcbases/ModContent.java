@@ -5,6 +5,7 @@ import com.itmecasey.arcbases.block.ArcCatwalkBlock;
 import com.itmecasey.arcbases.block.ArcCoverBarricadeBlock;
 import com.itmecasey.arcbases.block.ArcDoorBlockEntity;
 import com.itmecasey.arcbases.block.ArcElectricDoorBlock;
+import com.itmecasey.arcbases.block.ArcFacingBlock;
 import com.itmecasey.arcbases.block.ArcFloorHatchBlock;
 import com.itmecasey.arcbases.block.ArcGrateBlock;
 import com.itmecasey.arcbases.block.ArcHullBlock;
@@ -37,12 +38,22 @@ public final class ModContent {
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
     public static final ArcHullBlock ARC_HULL;
+    public static final Block ARC_HULL_TRIM;
+    public static final ArcFacingBlock ARC_CURVED_WALL;
     public static final ArcRampBlock ARC_RAMP;
+    public static final ArcFacingBlock ARC_ROOF_PANEL;
+    public static final ArcFacingBlock ARC_ROOF_RIDGE;
+    public static final ArcFacingBlock ARC_ROOF_CORNER;
+    public static final ArcFacingBlock ARC_ROOF_EAVE;
+    public static final Block ARC_ROOF_SKYLIGHT;
+    public static final Block ARC_SOLAR_ROOF;
     public static final ArcCatwalkBlock ARC_CATWALK;
     public static final ArcPillarBlock ARC_PILLAR;
     public static final ArcFloorHatchBlock ARC_FLOOR_HATCH;
     public static final ArcGrateBlock ARC_GRATE;
+    public static final Block ARC_VENT_DUCT;
     public static final ArcLightStripBlock ARC_LIGHT_STRIP;
+    public static final ArcFacingBlock ARC_CONSOLE;
 
     public static final ArcRibbonGlassBlock ARC_RIBBON_GLASS;
     public static final ArcRibbonPaneBlock ARC_RIBBON_PANE;
@@ -54,14 +65,34 @@ public final class ModContent {
     public static final ArcBarbedWireBlock ARC_BARBED_WIRE;
     public static final ArcJerseyBarrierBlock ARC_JERSEY_BARRIER;
     public static final ArcCoverBarricadeBlock ARC_COVER_BARRICADE;
+    public static final ArcFacingBlock ARC_FORTRESS_WALL;
+    public static final ArcFacingBlock ARC_WALL_BATTLEMENT;
+    public static final Block ARC_TOWER_BASE;
+    public static final Block ARC_TOWER_DECK;
 
     public static final BlockEntityType<ArcDoorBlockEntity> DOOR_ENTITY;
 
     static {
         ARC_HULL = put(Names.ARC_HULL, new ArcHullBlock(
                 blockProps(Names.ARC_HULL, MapColor.METAL, 4.0F, 120.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops()));
+        ARC_HULL_TRIM = put(Names.ARC_HULL_TRIM, new Block(
+                blockProps(Names.ARC_HULL_TRIM, MapColor.METAL, 4.0F, 120.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_CURVED_WALL = put(Names.ARC_CURVED_WALL, new ArcFacingBlock(
+                blockProps(Names.ARC_CURVED_WALL, MapColor.METAL, 4.0F, 120.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
         ARC_RAMP = put(Names.ARC_RAMP, new ArcRampBlock(
                 blockProps(Names.ARC_RAMP, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_ROOF_PANEL = put(Names.ARC_ROOF_PANEL, new ArcFacingBlock(
+                blockProps(Names.ARC_ROOF_PANEL, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_ROOF_RIDGE = put(Names.ARC_ROOF_RIDGE, new ArcFacingBlock(
+                blockProps(Names.ARC_ROOF_RIDGE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_ROOF_CORNER = put(Names.ARC_ROOF_CORNER, new ArcFacingBlock(
+                blockProps(Names.ARC_ROOF_CORNER, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_ROOF_EAVE = put(Names.ARC_ROOF_EAVE, new ArcFacingBlock(
+                blockProps(Names.ARC_ROOF_EAVE, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_ROOF_SKYLIGHT = put(Names.ARC_ROOF_SKYLIGHT, new Block(
+                blockProps(Names.ARC_ROOF_SKYLIGHT, MapColor.COLOR_LIGHT_BLUE, 2.0F, 32.0F, SoundType.GLASS).lightLevel(s -> 10).noOcclusion()));
+        ARC_SOLAR_ROOF = put(Names.ARC_SOLAR_ROOF, new Block(
+                blockProps(Names.ARC_SOLAR_ROOF, MapColor.COLOR_BLUE, 3.5F, 80.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_CATWALK = put(Names.ARC_CATWALK, new ArcCatwalkBlock(
                 blockProps(Names.ARC_CATWALK, MapColor.METAL, 2.5F, 40.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_PILLAR = put(Names.ARC_PILLAR, new ArcPillarBlock(
@@ -70,8 +101,12 @@ public final class ModContent {
                 blockProps(Names.ARC_FLOOR_HATCH, MapColor.METAL, 3.5F, 100.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_GRATE = put(Names.ARC_GRATE, new ArcGrateBlock(
                 blockProps(Names.ARC_GRATE, MapColor.METAL, 2.5F, 40.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_VENT_DUCT = put(Names.ARC_VENT_DUCT, new Block(
+                blockProps(Names.ARC_VENT_DUCT, MapColor.METAL, 3.0F, 60.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
         ARC_LIGHT_STRIP = put(Names.ARC_LIGHT_STRIP, new ArcLightStripBlock(
                 blockProps(Names.ARC_LIGHT_STRIP, MapColor.COLOR_CYAN, 1.5F, 18.0F, SoundType.GLASS).lightLevel(s -> 15).noOcclusion()));
+        ARC_CONSOLE = put(Names.ARC_CONSOLE, new ArcFacingBlock(
+                blockProps(Names.ARC_CONSOLE, MapColor.METAL, 3.5F, 80.0F, SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 8).noOcclusion()));
 
         ARC_RIBBON_GLASS = put(Names.ARC_RIBBON_GLASS, new ArcRibbonGlassBlock(
                 blockProps(Names.ARC_RIBBON_GLASS, MapColor.COLOR_LIGHT_BLUE, 1.8F, 24.0F, SoundType.GLASS)
@@ -100,6 +135,14 @@ public final class ModContent {
         ARC_COVER_BARRICADE = put(Names.ARC_COVER_BARRICADE, new ArcCoverBarricadeBlock(
                 blockProps(Names.ARC_COVER_BARRICADE, MapColor.METAL, 3.5F, 120.0F, SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
                         .lightLevel(s -> 4)));
+        ARC_FORTRESS_WALL = put(Names.ARC_FORTRESS_WALL, new ArcFacingBlock(
+                blockProps(Names.ARC_FORTRESS_WALL, MapColor.METAL, 4.5F, 180.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_WALL_BATTLEMENT = put(Names.ARC_WALL_BATTLEMENT, new ArcFacingBlock(
+                blockProps(Names.ARC_WALL_BATTLEMENT, MapColor.METAL, 4.0F, 150.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_TOWER_BASE = put(Names.ARC_TOWER_BASE, new Block(
+                blockProps(Names.ARC_TOWER_BASE, MapColor.METAL, 4.5F, 180.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
+        ARC_TOWER_DECK = put(Names.ARC_TOWER_DECK, new Block(
+                blockProps(Names.ARC_TOWER_DECK, MapColor.METAL, 4.0F, 150.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().lightLevel(s -> 8).noOcclusion()));
 
         DOOR_ENTITY = new BlockEntityType<>(ArcDoorBlockEntity::new, Set.of(ARC_BULKHEAD_DOOR, ARC_BLAST_SHUTTER));
     }

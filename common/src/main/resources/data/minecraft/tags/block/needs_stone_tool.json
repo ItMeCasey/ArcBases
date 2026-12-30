@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "arcbases:arc_hull",
+    "arcbases:arc_roof_panel",
+    "arcbases:arc_roof_ridge",
+    "arcbases:arc_roof_corner",
+    "arcbases:arc_roof_eave",
+    "arcbases:arc_solar_roof",
     "arcbases:arc_bulkhead_door",
     "arcbases:arc_blast_shutter",
     "arcbases:arc_jersey_barrier"

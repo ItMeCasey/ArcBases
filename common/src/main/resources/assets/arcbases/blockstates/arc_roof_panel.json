@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcbases:block/arc_roof_panel"
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_roof_panel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_roof_panel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_roof_panel",
+      "y": 270
+    }
+  }
+}

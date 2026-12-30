@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcbases:block/arc_console"
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_console",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_console",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_console",
+      "y": 270
+    }
+  }
+}

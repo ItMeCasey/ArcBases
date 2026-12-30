@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcbases:block/arc_wall_battlement"
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_wall_battlement",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_wall_battlement",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_wall_battlement",
+      "y": 270
+    }
+  }
+}

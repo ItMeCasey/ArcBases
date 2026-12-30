@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "arcbases:block/arc_tower_deck"
+    }
+  }
+}

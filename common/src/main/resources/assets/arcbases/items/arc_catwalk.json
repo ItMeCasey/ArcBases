@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "arcbases:block/arc_catwalk_deck"
+    "model": "arcbases:block/arc_catwalk_item"
   }
 }

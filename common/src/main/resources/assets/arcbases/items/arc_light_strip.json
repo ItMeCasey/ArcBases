@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "arcbases:block/arc_light_strip"
+    "model": "arcbases:block/arc_light_strip_item"
   }
 }
