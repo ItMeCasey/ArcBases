@@ -44,8 +44,8 @@ public class ArcElectricDoorBlock extends Block implements EntityBlock {
 
     private static final VoxelShape CLOSED_NS = Block.box(0, 0, 5, 16, 16, 11);
     private static final VoxelShape CLOSED_EW = Block.box(5, 0, 0, 11, 16, 16);
-    private static final VoxelShape OPEN_NS = Shapes.or(Block.box(0, 0, 5, 2.4, 16, 11), Block.box(13.6, 0, 5, 16, 16, 11));
-    private static final VoxelShape OPEN_EW = Shapes.or(Block.box(5, 0, 0, 11, 16, 2.4), Block.box(5, 0, 13.6, 11, 16, 16));
+    private static final VoxelShape OPEN_NS = Shapes.or(Block.box(0, 0, 5, 0.8, 16, 11), Block.box(15.2, 0, 5, 16, 16, 11));
+    private static final VoxelShape OPEN_EW = Shapes.or(Block.box(5, 0, 0, 11, 16, 0.8), Block.box(5, 0, 15.2, 11, 16, 16));
 
     private final boolean shutter;
 

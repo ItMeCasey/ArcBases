@@ -122,13 +122,14 @@ def patch(material, width, height, rng):
         # Darkened bottom fold for plump rounded look
         d.line([0, height - 1, width - 1, height - 1], fill=shade(base, -34) + (255,))
         d.line([0, 0, width - 1, 0], fill=shade(base, 22) + (255,))
-    if edge and width > 2 and height > 2:
-        strength = 1.0 if edge == "bevel" else 0.5
-        d.line([1, 1, width - 2, 1], fill=shade(base, 38 * strength) + (alpha,))
-        d.line([1, 1, 1, height - 2], fill=shade(base, 24 * strength) + (alpha,))
-        d.line([1, height - 2, width - 2, height - 2], fill=shade(base, -26 * strength) + (alpha,))
-        d.line([width - 2, 1, width - 2, height - 2], fill=shade(base, -18 * strength) + (alpha,))
-        d.rectangle([0, 0, width - 1, height - 1], outline=shade(base, -44 * strength) + (alpha,))
+    # Seamless brushed Arc aesthetic: NO dark outline box around every tiny sub-part!
+    # Apply only a very subtle micro-bevel on large primary plates (min side >= 32 px).
+    if edge and min(width, height) >= 32:
+        strength = 0.35 if edge == "bevel" else 0.2
+        d.line([0, 0, width - 1, 0], fill=shade(base, 28 * strength) + (alpha,))
+        d.line([0, 0, 0, height - 1], fill=shade(base, 18 * strength) + (alpha,))
+        d.line([0, height - 1, width - 1, height - 1], fill=shade(base, -22 * strength) + (alpha,))
+        d.line([width - 1, 0, width - 1, height - 1], fill=shade(base, -14 * strength) + (alpha,))
     if rivets and width >= 16 and height >= 16:
         for x in (4, width - 6):
             for y in (4, height - 6):
@@ -240,12 +241,12 @@ def make_ribbon_glass_texture(path):
     sheet = Image.new("RGBA", (w, h * frames), (0, 0, 0, 0))
     for f in range(frames):
         phase = (f / frames) * math.tau
-        img = Image.new("RGBA", (w, h), (156, 216, 236, 54))
+        img = Image.new("RGBA", (w, h), (112, 198, 228, 96))
         px = img.load()
         for y in range(h):
             for x in range(w):
-                sheen = 18 if ((x + y + f * 4) % 64) < 5 else 0
-                r, g, b, a = 140 + sheen, 208 + sheen, 232 + sheen, 52 + sheen * 2
+                sheen = 22 if ((x + y + f * 4) % 64) < 6 else 0
+                r, g, b, a = 110 + sheen, 196 + sheen, 228 + sheen, 96 + sheen * 2
                 for idx, (base_y, amp, freq, spd, thick) in enumerate((
                     (17.0, 5.5, 2.0, 1.0, 3.2),
                     (32.0, 7.2, 1.0, -1.0, 4.2),
@@ -273,9 +274,9 @@ def make_ribbon_glass_texture(path):
     path.with_suffix(".png.mcmeta").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
-# ---- Hull (seamless auto-connect rounded corners) ----
+# ---- Hull (seamless auto-connect, inset 0.08px behind face plates so ZERO z-fighting AND zero sky slits!) ----
 def m_hull_core():
-    return [box([0.5, 0.5, 0.5], [15.5, 15.5, 15.5], "hull")]
+    return [box([0.08, 0.08, 0.08], [15.92, 15.92, 15.92], "hull")]
 
 
 def m_hull_face_north():
@@ -356,89 +357,93 @@ def m_hull_full_item():
     return e
 
 
-# ---- Pass 5 Ramp (flush skirts, anti-slip tread, recessed cyan rail, 2px solid toe!) ----
+# ---- Clean Seamless Sloped Ramp (NO fake stair-step slabs poking through!) ----
 def m_ramp():
     return [
-        # Solid base frame with 2px solid toe lip
-        box([0.0, 0.0, 0.0], [16.0, 2.0, 16.0], "dark"),
-        box([0.0, 2.0, 2.8], [16.0, 5.0, 16.0], "hull"),
-        box([0.0, 5.0, 6.2], [16.0, 8.2, 16.0], "hull"),
-        box([0.0, 8.2, 9.6], [16.0, 11.4, 16.0], "hull"),
-        box([0.0, 11.4, 12.6], [16.0, 14.4, 16.0], "trim"),
-        # Smooth angled deck plate (vent anti-slip tread) flush with base
-        box([1.0, 7.0, -2.0], [15.0, 8.6, 18.0], "vent",
+        # Clean solid base toe & rear support column (tucked strictly BELOW the 45° diagonal y <= z)
+        box([0.0, 0.0, 0.0], [16.0, 1.6, 16.0], "dark"),
+        box([0.0, 1.6, 14.4], [16.0, 14.6, 16.0], "trim"),
+        # Solid underside wedge brace (stays strictly under the 45° deck!)
+        box([0.2, 1.6, 6.0], [15.8, 5.4, 14.4], "hull"),
+        box([0.2, 5.4, 10.2], [15.8, 9.8, 14.4], "hull"),
+        box([0.2, 9.8, 13.0], [15.8, 14.2, 14.4], "hull"),
+        # Single continuous 45° anti-slip deck plate (NO protruding steps!)
+        box([1.62, 6.2, -3.2], [14.38, 8.2, 19.2], "vent",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        # Solid beveled side cheek curbs framing the ramp cleanly
-        box([0.0, 7.0, -2.2], [1.6, 9.4, 18.2], "trim",
+        # Two crisp continuous 45° beveled side cheek curbs framing the ramp
+        box([0.0, 5.8, -3.2], [1.6, 8.8, 19.2], "trim",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        box([14.4, 7.0, -2.2], [16.0, 9.4, 18.2], "trim",
+        box([14.4, 5.8, -3.2], [16.0, 8.8, 19.2], "trim",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        # Recessed hazard toe lip & copper rear cap
-        box([1.6, 0.4, -0.1], [14.4, 1.8, 0.5], "hazard"),
-        box([0.0, 14.4, 13.8], [16.0, 16.0, 16.0], "copper"),
-        box([3.2, 14.8, 15.92], [12.8, 15.6, 16.12], "cyan_bright", True),
+        # Clean hazard toe lip & copper top rear cap
+        box([1.6, 0.3, -0.1], [14.4, 1.5, 0.35], "hazard"),
+        box([0.0, 14.6, 14.0], [16.0, 16.0, 16.0], "copper"),
+        box([3.2, 14.9, 15.92], [12.8, 15.7, 16.12], "cyan_bright", True),
     ]
 
 
-# ---- Pass 5 Roof Suite (unmistakable architectural roofing, 2px fascia toes, clean corners!) ----
+# ---- Clean Seamless Roof Suite (single smooth 45° planes — ZERO wedding-cake slabs!) ----
 def m_roof_panel():
-    """Ribbed standing-seam Arc sloped roof panel with solid chamfered side cheeks & 2px fascia toe."""
+    """Sleek continuous 45° standing-seam Arc roof panel with clean fascia toe & ridge cap."""
     return [
-        # Solid lower eaves fascia (at least 2px thick — never a wafer!)
-        box([0.0, 0.0, 0.0], [16.0, 2.2, 16.0], "dark"),
-        box([0.0, 2.2, 3.2], [16.0, 5.4, 16.0], "hull"),
-        box([0.0, 5.4, 6.8], [16.0, 8.8, 16.0], "hull"),
-        box([0.0, 8.8, 10.4], [16.0, 12.2, 16.0], "hull"),
-        box([0.0, 12.2, 13.4], [16.0, 15.0, 16.0], "trim"),
-        # Smooth main standing-seam sheathing plate
-        box([0.0, 7.2, -2.2], [16.0, 8.8, 18.2], "roof_slate",
+        # Solid base eave & rear support strictly BELOW the 45° slope (never pokes through!)
+        box([0.1, 0.0, 0.0], [15.9, 1.6, 16.0], "dark"),
+        box([0.1, 1.6, 14.4], [15.9, 14.8, 16.0], "trim"),
+        box([0.2, 1.6, 6.2], [15.8, 5.6, 14.4], "hull"),
+        box([0.2, 5.6, 10.6], [15.8, 9.8, 14.4], "hull"),
+        # Single continuous 45° standing-seam roof sheathing plate
+        box([0.0, 6.4, -3.2], [16.0, 8.6, 19.2], "roof_slate",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        # Clean standing-seam metal ribs along the slope
-        box([2.2, 8.8, -2.0], [3.6, 9.5, 18.0], "roof_rib",
+        # Crisp standing-seam metal ribs running cleanly down the smooth slope
+        box([2.2, 8.6, -2.8], [3.6, 9.3, 18.8], "roof_rib",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        box([7.3, 8.8, -2.0], [8.7, 9.6, 18.0], "copper",
+        box([7.3, 8.6, -2.8], [8.7, 9.4, 18.8], "copper",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        box([12.4, 8.8, -2.0], [13.8, 9.5, 18.0], "roof_rib",
+        box([12.4, 8.6, -2.8], [13.8, 9.3, 18.8], "roof_rib",
             rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
-        # Top copper ridge flashing & clean dark fascia drip
-        box([0.0, 15.0, 13.8], [16.0, 16.0, 16.0], "copper"),
-        box([2.0, 0.6, -0.1], [14.0, 1.5, 0.2], "copper"),
+        # Top copper ridge flashing & clean fascia drip
+        box([0.0, 14.8, 14.0], [16.0, 16.0, 16.0], "copper"),
+        box([2.0, 0.4, -0.1], [14.0, 1.3, 0.2], "copper"),
     ]
 
 
 def m_roof_ridge():
     """Sleek low-profile dual-pitched Arc roof ridge cap with copper channel & recessed cyan slit."""
     return [
-        box([0.0, 0.0, 0.0], [16.0, 2.2, 16.0], "dark"),
+        box([0.1, 0.0, 0.0], [15.9, 2.2, 16.0], "dark"),
         box([0.2, 2.2, 2.6], [15.8, 4.8, 13.4], "roof_slate"),
-        # Dual-pitched standing-seam wings tucked cleanly inside footprint
-        box([0.0, 5.2, 0.0], [16.0, 6.8, 8.2], "roof_slate",
+        # Dual-pitched standing-seam wings tucked cleanly inside footprint (staggered X to eliminate coplanar z-fighting)
+        box([0.04, 5.2, 0.0], [15.96, 6.8, 8.2], "roof_slate",
             rotate={"origin": [8, 8.0, 8], "axis": "x", "angle": -22.5}),
-        box([0.0, 5.2, 7.8], [16.0, 6.8, 16.0], "roof_slate",
+        box([0.06, 5.2, 7.8], [15.94, 6.8, 16.0], "roof_slate",
             rotate={"origin": [8, 8.0, 8], "axis": "x", "angle": 22.5}),
         # Wider chamfered gunmetal & copper channel crown
         box([0.0, 6.8, 6.0], [16.0, 8.4, 10.0], "trim"),
-        box([0.0, 8.4, 6.4], [16.0, 9.4, 9.6], "copper"),
+        box([0.02, 8.4, 6.4], [15.98, 9.4, 9.6], "copper"),
         # Thin recessed glowing cyan apex slit seated cleanly inside channel
-        box([0.0, 9.4, 7.5], [16.0, 9.68, 8.5], "cyan_bright", True),
+        box([0.02, 9.4, 7.5], [15.98, 9.68, 8.5], "cyan_bright", True),
     ]
 
 
 def m_roof_corner():
-    """Clean modular hip-roof corner matching Roof Panel armor, muted seam weight & low-profile cap."""
+    """Sleek angled chamfered hip-roof corner (NO wedding-cake steps!) matching Roof Panel slope."""
     return [
-        box([0.0, 0.0, 0.0], [16.0, 2.2, 16.0], "dark"),
-        box([2.2, 2.2, 2.2], [16.0, 5.6, 16.0], "roof_slate"),
-        box([5.2, 5.6, 5.2], [16.0, 9.0, 16.0], "roof_slate"),
-        box([8.2, 9.0, 8.2], [16.0, 12.4, 16.0], "roof_slate"),
-        box([11.0, 12.4, 11.0], [16.0, 14.6, 16.0], "trim"),
-        box([12.2, 14.6, 12.2], [16.0, 15.6, 16.0], "copper"),
-        # Flush dark-gunmetal fascia matching Roof Panel edge weight
-        box([0.0, 2.22, 0.0], [16.0, 2.9, 1.4], "trim"),
-        box([0.0, 2.22, 1.4], [1.4, 2.9, 16.0], "trim"),
-        # Subtle muted copper drip strips (no loud pagoda glow!)
-        box([2.4, 0.6, -0.08], [15.4, 1.4, 0.08], "copper"),
-        box([-0.08, 0.6, 2.4], [0.08, 1.4, 15.4], "copper"),
+        # Solid square eave base & crisp gunmetal corner fascia
+        box([0.0, 0.0, 0.0], [16.0, 2.0, 16.0], "dark"),
+        box([0.0, 2.0, 0.0], [16.0, 2.8, 16.0], "trim"),
+        # Back high corner parapet tying seamlessly into adjacent Roof Panels on +X and +Z
+        box([13.2, 2.8, 13.2], [16.0, 14.8, 16.0], "roof_slate"),
+        box([13.0, 14.8, 13.0], [16.0, 16.0, 16.0], "copper"),
+        # Two smooth meeting 45° sloped roof wings forming a crisp modern hip corner
+        box([0.04, 6.2, -2.8], [15.96, 8.2, 18.8], "roof_slate",
+            rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
+        box([-2.8, 6.1, 0.04], [18.8, 8.1, 15.96], "roof_slate",
+            rotate={"origin": [8, 8, 8], "axis": "z", "angle": 45}),
+        # Clean copper ridge spine seam running up the hip crest
+        box([7.1, 7.6, -1.6], [8.9, 9.2, 17.6], "copper",
+            rotate={"origin": [8, 8, 8], "axis": "x", "angle": -45}),
+        box([2.4, 0.5, -0.08], [15.4, 1.3, 0.08], "copper"),
+        box([-0.08, 0.5, 2.4], [0.08, 1.3, 15.4], "copper"),
     ]
 
 
@@ -655,10 +660,10 @@ def m_door_frame(is_shutter=False, opened=False):
     if not opened:
         if not is_shutter:
             e += [
-                box([2.4, 0.82, 6.6], [7.9, 15.98, 9.4], "hull"),
-                box([8.1, 0.82, 6.6], [13.6, 15.98, 9.4], "hull"),
-                box([7.0, 3.6, 6.18], [7.88, 12.4, 6.58], "trim"),
-                box([8.12, 3.6, 6.18], [9.0, 12.4, 6.58], "trim"),
+                box([2.42, 0.8, 6.6], [8.0, 15.98, 9.4], "hull"),
+                box([8.0, 0.8, 6.6], [13.58, 15.98, 9.4], "hull"),
+                box([7.0, 3.6, 6.18], [7.92, 12.4, 6.58], "trim"),
+                box([8.08, 3.6, 6.18], [9.0, 12.4, 6.58], "trim"),
                 box([3.2, 5.0, 6.3], [7.0, 6.0, 6.6], "dark"),
                 box([9.0, 5.0, 6.3], [12.8, 6.0, 6.6], "dark"),
                 box([3.6, 12.6, 6.2], [6.6, 13.8, 6.58], "cyan_bright", True),
@@ -667,7 +672,7 @@ def m_door_frame(is_shutter=False, opened=False):
         else:
             for i in range(4):
                 y0 = 0.82 + i * 3.78
-                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.2, 9.3], "metal" if i % 2 == 0 else "dark"))
+                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.74, 9.3], "metal" if i % 2 == 0 else "dark"))
             e.append(box([2.42, 0.82, 6.34], [13.58, 2.5, 6.68], "hazard"))
             e.append(box([2.42, 12.2, 6.34], [13.58, 13.4, 6.68], "copper"))
     else:
@@ -687,39 +692,41 @@ def m_door_frame(is_shutter=False, opened=False):
 
 def m_door_frame_upper(is_shutter=False, opened=False):
     mat_accent = "hazard" if is_shutter else "copper"
+    # Thin 2px top header (y=14..16) so the doorway is a full, tall walk-through opening!
     e = [
-        box([0, 0, 5.2], [2.4, 12.6, 10.8], "metal"),
-        box([13.6, 0, 5.2], [16, 12.6, 10.8], "metal"),
-        box([0, 12.6, 4.8], [16, 16, 11.2], "trim"),
-        box([2.4, 11.4, 5.8], [13.6, 12.6, 10.2], "dark"),
-        box([4.2, 13.2, 4.5], [11.8, 14.4, 4.8], "cyan_bright", True),
-        box([4.2, 13.2, 11.2], [11.8, 14.4, 11.5], "cyan_bright", True),
+        box([0, 0, 5.2], [2.4, 14.0, 10.8], "metal"),
+        box([13.6, 0, 5.2], [16, 14.0, 10.8], "metal"),
+        box([0, 14.0, 4.8], [16, 16, 11.2], "trim"),
+        box([2.4, 13.6, 5.6], [13.6, 14.0, 10.4], "dark"),
+        box([4.2, 14.5, 4.5], [11.8, 15.5, 4.8], "cyan_bright", True),
+        box([4.2, 14.5, 11.2], [11.8, 15.5, 11.5], "cyan_bright", True),
         box([0.6, 3.0, 4.7], [1.9, 6.5, 5.2], mat_accent),
         box([14.1, 3.0, 4.7], [15.4, 6.5, 5.2], mat_accent),
+        box([0.6, 3.0, 10.8], [1.9, 6.5, 11.3], mat_accent),
+        box([14.1, 3.0, 10.8], [15.4, 6.5, 11.3], mat_accent),
     ]
     if not opened:
         if not is_shutter:
             e += [
-                box([2.4, 0.02, 6.6], [7.9, 11.38, 9.4], "hull"),
-                box([8.1, 0.02, 6.6], [13.6, 11.38, 9.4], "hull"),
-                box([4.2, 7.6, 6.18], [11.8, 8.8, 6.58], "cyan_bright", True),
+                box([2.42, 0.02, 6.6], [8.0, 13.58, 9.4], "hull"),
+                box([8.0, 0.02, 6.6], [13.58, 13.58, 9.4], "hull"),
+                box([4.2, 9.0, 6.18], [11.8, 10.2, 6.58], "cyan_bright", True),
+                box([4.2, 9.0, 9.42], [11.8, 10.2, 9.82], "cyan_bright", True),
             ]
         else:
-            for i in range(3):
-                y0 = 0.02 + i * 3.78
-                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.2, 9.3], "metal" if i % 2 == 0 else "dark"))
+            for i in range(4):
+                y0 = 0.04 + i * 3.38
+                e.append(box([2.42, y0, 6.7], [13.58, y0 + 3.34, 9.3], "metal" if i % 2 == 0 else "dark"))
     else:
         if not is_shutter:
             e += [
-                box([2.42, 0.02, 6.6], [3.5, 11.38, 9.4], "hull"),
-                box([12.5, 0.02, 6.6], [13.58, 11.38, 9.4], "hull"),
+                box([2.42, 0.02, 6.6], [3.5, 13.58, 9.4], "hull"),
+                box([12.5, 0.02, 6.6], [13.58, 13.58, 9.4], "hull"),
             ]
         else:
-            # 2 ribbed slats + hazard bumper peeking cleanly below the header to sell retracted shutter!
+            # Roll-up shutter cleanly tucked UP into the thin header (just a 1px hazard bottom lip!)
             e += [
-                box([2.42, 8.2, 6.7], [13.58, 10.6, 9.3], "metal"),
-                box([2.42, 6.8, 6.36], [13.58, 8.15, 6.68], "hazard"),
-                box([2.42, 6.8, 9.32], [13.58, 8.15, 9.64], "hazard"),
+                box([2.42, 12.8, 6.7], [13.58, 13.6, 9.3], "hazard"),
             ]
     return e
 
@@ -788,52 +795,63 @@ def m_barbed_wire(powered=False):
         box([2.2, 1.8, 14.0], [13.8, 2.3, 14.4], "dark"),
         box([1.6, 1.8, 2.2], [2.0, 2.3, 13.8], "dark"),
         box([14.0, 1.8, 2.2], [14.4, 2.3, 13.8], "dark"),
-        # Thin crossed concertina razor wire strands (ONLY these glow electric cyan when powered!)
+        # Thin crossed concertina razor wire strands (staggered slightly so zero coplanar z-fighting!)
         box([1.6, 5.2, 2.1], [14.4, 5.65, 2.55], coil_mat, powered,
             rotate={"origin": [8, 5.4, 2.3], "axis": "z", "angle": 22.5}),
-        box([1.6, 5.2, 2.1], [14.4, 5.65, 2.55], coil_mat, powered,
-            rotate={"origin": [8, 5.4, 2.3], "axis": "z", "angle": -22.5}),
+        box([1.6, 5.2, 2.18], [14.4, 5.65, 2.63], coil_mat, powered,
+            rotate={"origin": [8, 5.4, 2.4], "axis": "z", "angle": -22.5}),
         box([1.6, 5.2, 13.45], [14.4, 5.65, 13.9], coil_mat, powered,
             rotate={"origin": [8, 5.4, 13.7], "axis": "z", "angle": 22.5}),
-        box([1.6, 5.2, 13.45], [14.4, 5.65, 13.9], coil_mat, powered,
-            rotate={"origin": [8, 5.4, 13.7], "axis": "z", "angle": -22.5}),
+        box([1.6, 5.2, 13.37], [14.4, 5.65, 13.82], coil_mat, powered,
+            rotate={"origin": [8, 5.4, 13.6], "axis": "z", "angle": -22.5}),
         box([2.1, 5.2, 1.6], [2.55, 5.65, 14.4], coil_mat, powered,
             rotate={"origin": [2.3, 5.4, 8], "axis": "x", "angle": 22.5}),
         box([13.45, 5.2, 1.6], [13.9, 5.65, 14.4], coil_mat, powered,
             rotate={"origin": [13.7, 5.4, 8], "axis": "x", "angle": -22.5}),
-        # Thin sharp barb ticks
+        # Thin sharp barb ticks (staggered Y)
         box([1.8, 7.2, 7.8], [14.2, 7.6, 8.2], coil_mat, powered,
             rotate={"origin": [8, 7.4, 8], "axis": "y", "angle": 45}),
-        box([1.8, 7.2, 7.8], [14.2, 7.6, 8.2], coil_mat, powered,
-            rotate={"origin": [8, 7.4, 8], "axis": "y", "angle": -45}),
+        box([1.8, 7.28, 7.8], [14.2, 7.68, 8.2], coil_mat, powered,
+            rotate={"origin": [8, 7.48, 8], "axis": "y", "angle": -45}),
     ]
     return e
 
 
 def m_jersey_barrier_core():
+    """Symmetric concrete & gunmetal Jersey barrier hub with sloped angled cheeks (NO wedding-cake steps!)."""
     return [
-        # SINGLE SOLID tapered concrete/gunmetal trapezoid (NO hollow split!)
-        box([0.0, 0.0, 1.8], [16.0, 3.2, 14.2], "concrete_dark"),
-        box([0.0, 3.2, 3.2], [16.0, 7.2, 12.8], "concrete"),
-        box([0.0, 7.2, 4.4], [16.0, 11.4, 11.6], "concrete"),
-        box([0.0, 11.4, 5.2], [16.0, 14.0, 10.8], "concrete"),
-        box([0.0, 14.0, 4.9], [16.0, 15.6, 11.1], "trim"),
-        # Flush OUTER hazard reflector strips on BOTH visible sides
-        box([2.0, 12.0, 4.88], [14.0, 13.5, 5.2], "hazard"),
-        box([2.0, 12.0, 10.8], [14.0, 13.5, 11.12], "hazard"),
-        # Subtle forklift lifting recesses at base
-        box([2.2, 0.02, 1.55], [5.4, 1.8, 1.8], "black"),
-        box([10.6, 0.02, 1.55], [13.8, 1.8, 1.8], "black"),
-        box([2.2, 0.02, 14.2], [5.4, 1.8, 14.45], "black"),
-        box([10.6, 0.02, 14.2], [13.8, 1.8, 14.45], "black"),
+        # Heavy concrete base plinth & crisp narrow upper rail (x=3..13, z=3..13 symmetric!)
+        box([3.0, 0.0, 3.0], [13.0, 2.8, 13.0], "concrete_dark"),
+        box([4.2, 2.8, 4.2], [11.8, 14.0, 11.8], "concrete"),
+        box([4.0, 14.0, 4.0], [12.0, 15.5, 12.0], "trim"),
+        # Sloped 22.5° tapered Jersey side flanks on all 4 sides
+        box([4.2, 2.2, 2.6], [11.8, 10.6, 4.8], "concrete",
+            rotate={"origin": [8, 2.8, 3.4], "axis": "x", "angle": -22.5}),
+        box([4.2, 2.2, 11.2], [11.8, 10.6, 13.4], "concrete",
+            rotate={"origin": [8, 2.8, 12.6], "axis": "x", "angle": 22.5}),
+        box([2.6, 2.2, 4.2], [4.8, 10.6, 11.8], "concrete",
+            rotate={"origin": [3.4, 2.8, 8], "axis": "z", "angle": 22.5}),
+        box([11.2, 2.2, 4.2], [13.4, 10.6, 11.8], "concrete",
+            rotate={"origin": [12.6, 2.8, 8], "axis": "z", "angle": -22.5}),
+        # Crisp hazard reflector bands & copper cap accent
+        box([5.2, 11.8, 3.95], [10.8, 13.3, 4.22], "hazard"),
+        box([5.2, 11.8, 11.78], [10.8, 13.3, 12.05], "hazard"),
+        box([3.95, 11.8, 5.2], [4.22, 13.3, 10.8], "hazard"),
+        box([11.78, 11.8, 5.2], [12.05, 13.3, 10.8], "hazard"),
     ]
 
 
 def m_jersey_barrier_arm_n():
+    """Matching proportional sloped Jersey barrier arm connecting cleanly on N/E/S/W."""
     return [
-        box([0.2, 0.0, 0.0], [15.8, 3.0, 2.0], "concrete_dark"),
-        box([0.2, 3.0, 0.0], [15.8, 7.6, 3.6], "concrete"),
-        box([0.2, 7.6, 0.0], [15.8, 13.6, 5.2], "concrete"),
+        box([3.02, 0.0, 0.0], [12.98, 2.8, 4.2], "concrete_dark"),
+        box([4.22, 2.8, 0.0], [11.78, 14.0, 4.4], "concrete"),
+        box([4.02, 14.0, 0.0], [11.98, 15.5, 4.2], "trim"),
+        # Matching sloped 22.5° Jersey concrete flanks along the arm
+        box([2.62, 2.2, 0.0], [4.82, 10.6, 4.2], "concrete",
+            rotate={"origin": [3.4, 2.8, 2.0], "axis": "z", "angle": 22.5}),
+        box([11.18, 2.2, 0.0], [13.38, 10.6, 4.2], "concrete",
+            rotate={"origin": [12.6, 2.8, 2.0], "axis": "z", "angle": -22.5}),
     ]
 
 
@@ -940,29 +958,33 @@ def m_tower_deck():
 
 
 def m_cover_barricade_core():
+    """4-way symmetric armored crouch cover hub matching N/E/S/W arms cleanly."""
     return [
-        # Solid heavy armor base plate + clean flush steel chassis
-        box([1.8, 0.0, 2.4], [14.2, 1.8, 13.6], "dark"),
-        box([2.2, 1.8, 3.0], [13.8, 10.4, 13.0], "metal"),
-        # Flush armored front shield plate + copper brace bar
-        box([2.0, 10.4, 2.6], [14.0, 12.2, 13.4], "trim"),
-        box([2.4, 11.2, 2.2], [13.6, 12.0, 2.6], "cyan_bright", True),
-        box([2.4, 11.2, 13.4], [13.6, 12.0, 13.8], "cyan_bright", True),
-        box([14.0, 11.2, 3.2], [14.3, 12.0, 12.8], "cyan_bright", True),
-        # Flush hazard kickplates on BOTH sides (no floating gap!)
-        box([3.0, 2.6, 2.68], [13.0, 4.2, 3.0], "hazard"),
-        box([3.0, 2.6, 13.0], [13.0, 4.2, 13.32], "hazard"),
-        box([3.6, 6.2, 13.0], [12.4, 8.2, 13.36], "copper"),
-        box([13.8, 5.2, 4.2], [14.12, 8.4, 11.8], "copper"),
+        box([2.6, 0.0, 2.6], [13.4, 1.8, 13.4], "dark"),
+        box([3.0, 1.8, 3.0], [13.0, 10.4, 13.0], "metal"),
+        box([2.6, 10.4, 2.6], [13.4, 12.0, 13.4], "trim"),
+        # Symmetric cyan edge lighting + hazard kickplates + copper plates on all 4 sides
+        box([4.2, 11.1, 2.42], [11.8, 11.8, 2.64], "cyan_bright", True),
+        box([4.2, 11.1, 13.36], [11.8, 11.8, 13.58], "cyan_bright", True),
+        box([2.42, 11.1, 4.2], [2.64, 11.8, 11.8], "cyan_bright", True),
+        box([13.36, 11.1, 4.2], [13.58, 11.8, 11.8], "cyan_bright", True),
+        box([4.0, 2.6, 2.82], [12.0, 4.0, 3.04], "hazard"),
+        box([4.0, 2.6, 12.96], [12.0, 4.0, 13.18], "hazard"),
+        box([2.82, 2.6, 4.0], [3.04, 4.0, 12.0], "hazard"),
+        box([12.96, 2.6, 4.0], [13.18, 4.0, 12.0], "hazard"),
+        box([4.4, 6.2, 2.82], [11.6, 8.0, 3.04], "copper"),
+        box([4.4, 6.2, 12.96], [11.6, 8.0, 13.18], "copper"),
+        box([2.82, 6.2, 4.4], [3.04, 8.0, 11.6], "copper"),
+        box([12.96, 6.2, 4.4], [13.18, 8.0, 11.6], "copper"),
     ]
 
 
 def m_cover_barricade_arm_n():
     return [
-        box([2.4, 0, 0], [13.6, 1.6, 2.2], "dark"),
-        box([3.0, 1.6, 0], [13.0, 10.4, 2.8], "metal"),
-        box([2.4, 10.4, 0], [13.6, 12.0, 2.2], "trim"),
-        box([3.0, 11.0, 0.2], [13.0, 11.8, 0.5], "cyan_bright", True),
+        box([2.62, 0.0, 0.0], [13.38, 1.8, 2.8], "dark"),
+        box([3.02, 1.8, 0.0], [12.98, 10.4, 3.1], "metal"),
+        box([2.62, 10.4, 0.0], [13.38, 12.0, 2.8], "trim"),
+        box([3.0, 11.1, 0.15], [13.0, 11.8, 0.45], "cyan_bright", True),
     ]
 
 
@@ -989,29 +1011,28 @@ def m_hull_trim():
 
 
 def m_curved_wall():
-    """Smooth rounded quarter-circle exterior Arc corner wall column with full matching caps."""
+    """Sleek seamless 45° chamfered corner hull wall (ZERO stair-stepping or dark zebra lines!)."""
     return [
-        box([0.0, 1.6, 0.0], [16.0, 14.4, 3.6], "hull"),
-        box([0.0, 1.6, 3.6], [14.8, 14.4, 7.2], "hull"),
-        box([0.0, 1.6, 7.2], [12.8, 14.4, 10.6], "hull"),
-        box([0.0, 1.6, 10.6], [9.6, 14.4, 13.4], "hull"),
-        box([0.0, 1.6, 13.4], [5.4, 14.4, 15.8], "hull"),
-        # Full-footprint top trim & bottom plinth wrapping the whole curve
-        box([0.0, 14.4, 0.0], [16.0, 16.0, 3.7], "trim"),
-        box([0.0, 14.4, 3.7], [14.9, 16.0, 7.3], "trim"),
-        box([0.0, 14.4, 7.3], [12.9, 16.0, 10.7], "trim"),
-        box([0.0, 14.4, 10.7], [9.7, 16.0, 13.5], "trim"),
-        box([0.0, 14.4, 13.5], [5.5, 16.0, 15.9], "trim"),
-        box([0.0, 0.0, 0.0], [16.0, 1.6, 3.7], "dark"),
-        box([0.0, 0.0, 3.7], [14.9, 1.6, 7.3], "dark"),
-        box([0.0, 0.0, 7.3], [12.9, 1.6, 10.7], "dark"),
-        box([0.0, 0.0, 10.7], [9.7, 1.6, 13.5], "dark"),
-        box([0.0, 0.0, 13.5], [5.5, 1.6, 15.9], "dark"),
-        # Continuous angled outer chord copper/cyan apex spine
-        box([11.6, 1.6, 10.0], [13.0, 14.4, 11.4], "copper",
-            rotate={"origin": [12.3, 8.0, 10.7], "axis": "y", "angle": 45}),
-        box([12.1, 6.2, 10.5], [13.2, 10.2, 11.6], "cyan_bright", True,
-            rotate={"origin": [12.6, 8.0, 11.0], "axis": "y", "angle": 45}),
+        # Two clean orthogonal outer walls meeting at the back corner (+X/+Z) so curve faces North (-Z) toward player!
+        box([0.0, 1.6, 8.0], [16.0, 14.4, 16.0], "hull"),
+        box([8.0, 1.6, 0.0], [16.0, 14.4, 8.0], "hull"),
+        # Single continuous full-height 45° angled chamfered armor face (NO stepped staircase!)
+        box([1.8, 1.6, 2.6], [14.2, 14.4, 13.4], "hull",
+            rotate={"origin": [8.0, 8.0, 8.0], "axis": "y", "angle": 45}),
+        # Crisp matching top/bottom gunmetal trim caps with the exact same clean 45° sweep
+        box([0.0, 14.4, 8.0], [16.0, 16.0, 16.0], "trim"),
+        box([8.0, 14.4, 0.0], [16.0, 16.0, 8.0], "trim"),
+        box([1.7, 14.4, 2.5], [14.3, 16.0, 13.5], "trim",
+            rotate={"origin": [8.0, 15.2, 8.0], "axis": "y", "angle": 45}),
+        box([0.0, 0.0, 8.0], [16.0, 1.6, 16.0], "dark"),
+        box([8.0, 0.0, 0.0], [16.0, 1.6, 8.0], "dark"),
+        box([1.7, 0.0, 2.5], [14.3, 1.6, 13.5], "dark",
+            rotate={"origin": [8.0, 0.8, 8.0], "axis": "y", "angle": 45}),
+        # Vertical copper spine & recessed cyan seam accent running down the angled outer chamfer
+        box([1.3, 1.6, 6.8], [2.4, 14.4, 9.2], "copper",
+            rotate={"origin": [8.0, 8.0, 8.0], "axis": "y", "angle": 45}),
+        box([1.1, 5.4, 7.45], [2.0, 10.6, 8.55], "cyan_bright", True,
+            rotate={"origin": [8.0, 8.0, 8.0], "axis": "y", "angle": 45}),
     ]
 
 
@@ -1174,7 +1195,7 @@ def main():
         "arc_fortress_wall", "arc_wall_battlement", "arc_tower_base", "arc_tower_deck",
     }
     for name, elems in baked.items():
-        rt = "minecraft:translucent" if name == "arc_roof_skylight" else None
+        rt = "minecraft:translucent" if name in ("arc_roof_skylight", "arc_tower_deck") else None
         write_model(name, elems, atlas_tex, parent="minecraft:block/block" if name in item_parent_models else None, render_type=rt)
 
     # Ribbon glass block & pane models
@@ -1216,7 +1237,7 @@ def main():
         ]
     })
 
-    for rot_block in ("arc_ramp", "arc_roof_panel", "arc_roof_ridge", "arc_roof_corner", "arc_roof_eave", "arc_curved_wall", "arc_console", "arc_fortress_wall", "arc_wall_battlement"):
+    for rot_block in ("arc_ramp", "arc_roof_panel", "arc_roof_ridge", "arc_roof_corner", "arc_roof_eave", "arc_curved_wall", "arc_vent_duct", "arc_fortress_wall", "arc_wall_battlement"):
         write_json(ASSETS / "blockstates" / f"{rot_block}.json", {
             "variants": {
                 "facing=north": {"model": f"{MODID}:block/{rot_block}"},
@@ -1226,7 +1247,17 @@ def main():
             }
         })
 
-    for simple_block in ("arc_roof_skylight", "arc_solar_roof", "arc_grate", "arc_ribbon_glass", "arc_hull_trim", "arc_vent_duct", "arc_tower_base", "arc_tower_deck"):
+    # Console model front faces +Z (south), so rotate blockstate +180° so screens always face the player!
+    write_json(ASSETS / "blockstates" / "arc_console.json", {
+        "variants": {
+            "facing=north": {"model": f"{MODID}:block/arc_console", "y": 180},
+            "facing=east": {"model": f"{MODID}:block/arc_console", "y": 270},
+            "facing=south": {"model": f"{MODID}:block/arc_console", "y": 0},
+            "facing=west": {"model": f"{MODID}:block/arc_console", "y": 90},
+        }
+    })
+
+    for simple_block in ("arc_roof_skylight", "arc_solar_roof", "arc_grate", "arc_ribbon_glass", "arc_hull_trim", "arc_tower_base", "arc_tower_deck"):
         write_json(ASSETS / "blockstates" / f"{simple_block}.json", {
             "variants": {"": {"model": f"{MODID}:block/{simple_block}"}}
         })

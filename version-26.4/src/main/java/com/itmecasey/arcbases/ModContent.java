@@ -76,7 +76,7 @@ public final class ModContent {
 
     static {
         ARC_HULL = put(Names.ARC_HULL, new ArcHullBlock(
-                blockProps(Names.ARC_HULL, MapColor.METAL, 4.0F, 120.0F, BlockSoundSets.NETHERITE_BLOCK).requiresCorrectToolForDrops()));
+                blockProps(Names.ARC_HULL, MapColor.METAL, 4.0F, 120.0F, BlockSoundSets.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
         ARC_HULL_TRIM = put(Names.ARC_HULL_TRIM, new Block(
                 blockProps(Names.ARC_HULL_TRIM, MapColor.METAL, 4.0F, 120.0F, BlockSoundSets.NETHERITE_BLOCK).requiresCorrectToolForDrops().noOcclusion()));
         ARC_CURVED_WALL = put(Names.ARC_CURVED_WALL, new ArcFacingBlock(

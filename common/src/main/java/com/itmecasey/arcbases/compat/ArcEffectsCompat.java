@@ -1,21 +1,29 @@
 package com.itmecasey.arcbases.compat;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Optional integration bridge for Arc Effects.
  * Uses pure reflection so Arc Bases has zero hard dependency on Arc Effects:
- * - When Arc Effects is installed: plays the dedicated {@code preset("trail")} Catmull-Rom smooth ribbon
- *   effect through curved anchor points across connected Arc Ribbon Glass blocks, {@code beam("wave", "lightning")}
- *   arcs on powered shock wire, and energy ring pulses on electric doors.
- * - When absent: falls back cleanly to vanilla {@link ParticleTypes#ELECTRIC_SPARK}.
+ * - For connected Arc Ribbon Glass & Panes: emits ONE continuous, solid, silent {@code preset("trail")}
+ *   flowing ribbon spanning the full connected run from left-to-right and top-to-bottom.
+ * - For powered shock wire: {@code beam("wave", "lightning")}.
+ * - For electric doors: {@code beam("straight", "rings")}.
  */
 public final class ArcEffectsCompat {
+    private static final Logger LOG = LoggerFactory.getLogger("arcbases");
     private static final Handles HANDLES = detect();
+    private static final int MAX_SPAN = 32;
 
     private record Handles(
             Method preset,
@@ -26,6 +34,7 @@ public final class ArcEffectsCompat {
             Method intensity,
             Method speed,
             Method life,
+            Method silent,
             Method from,
             Method to,
             Method play
@@ -41,7 +50,7 @@ public final class ArcEffectsCompat {
             Class<?> api = Class.forName("com.itmecasey.arceffects.api.ArcEffects", false, cl);
             Class<?> builder = Class.forName("com.itmecasey.arceffects.api.ArcEffects$Builder", false, cl);
             Class<?> anchor = Class.forName("com.itmecasey.arceffects.api.Anchor", false, cl);
-            return new Handles(
+            Handles h = new Handles(
                     api.getMethod("preset", String.class),
                     api.getMethod("beam", String.class, String.class),
                     anchor.getMethod("at", Vec3.class),
@@ -50,11 +59,15 @@ public final class ArcEffectsCompat {
                     builder.getMethod("intensity", float.class),
                     builder.getMethod("speed", float.class),
                     builder.getMethod("life", int.class),
+                    builder.getMethod("silent"),
                     builder.getMethod("from", anchor),
                     builder.getMethod("to", anchor),
                     builder.getMethod("play", ServerLevel.class)
             );
-        } catch (Throwable ignored) {
+            LOG.info("[Arc Bases] Arc Effects detected — smooth 'trail' ribbons enabled!");
+            return h;
+        } catch (Throwable t) {
+            LOG.info("[Arc Bases] Arc Effects not detected ({}) — using vanilla fallback.", t.getClass().getSimpleName());
             return null;
         }
     }
@@ -63,30 +76,75 @@ public final class ArcEffectsCompat {
         return HANDLES != null;
     }
 
-    /** Plays the dedicated Arc Effects {@code trail} ribbon effect waving across neighboring ribbon glass blocks. */
-    public static void emitRibbonWave(ServerLevel level, BlockPos start, BlockPos end, int rgb) {
+    /**
+     * If {@code pos} is the start of a connected horizontal or vertical ribbon run,
+     * emits ONE continuous flowing {@code trail} ribbon spanning the full attached line
+     * (left-to-right along X/Z, and top-to-bottom along Y).
+     */
+    public static void emitConnectedRibbons(ServerLevel level, BlockPos pos, Block block, int rgb) {
         if (HANDLES == null) {
             return;
         }
+        // Horizontal X span (only the westernmost block emits the full left-to-right ribbon)
+        if (!level.getBlockState(pos.west()).is(block) && level.getBlockState(pos.east()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.EAST);
+            emitRibbonSpan(level, pos, end, Direction.UP, rgb);
+        }
+        // Horizontal Z span (only the northernmost block emits the full north-to-south ribbon)
+        if (!level.getBlockState(pos.north()).is(block) && level.getBlockState(pos.south()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.SOUTH);
+            emitRibbonSpan(level, pos, end, Direction.UP, rgb);
+        }
+        // Vertical Y span (only the top block emits ONE continuous top-to-bottom ribbon)
+        if (!level.getBlockState(pos.above()).is(block) && level.getBlockState(pos.below()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.DOWN);
+            emitRibbonSpan(level, pos, end, Direction.EAST, rgb);
+        }
+    }
+
+    private static BlockPos scan(ServerLevel level, BlockPos start, Block block, Direction dir) {
+        BlockPos cur = start;
+        for (int i = 0; i < MAX_SPAN; i++) {
+            BlockPos next = cur.relative(dir);
+            if (!level.getBlockState(next).is(block)) {
+                break;
+            }
+            cur = next;
+        }
+        return cur;
+    }
+
+    private static void emitRibbonSpan(ServerLevel level, BlockPos start, BlockPos end, Direction waveAxis, int rgb) {
         try {
-            Vec3 a = new Vec3(start.getX() + 0.5, start.getY() + 0.5, start.getZ() + 0.5);
-            Vec3 b = new Vec3(end.getX() + 0.5, end.getY() + 0.5, end.getZ() + 0.5);
-            Vec3 mid = a.add(b).scale(0.5);
-            double wave = (level.getGameTime() % 40 < 20 ? 0.18 : -0.18);
-            Vec3 ctrl = mid.add(0.0, wave, 0.0);
+            Vec3 a = Vec3.atCenterOf(start);
+            Vec3 b = Vec3.atCenterOf(end);
+            int dist = Math.max(1, start.distManhattan(end));
+            int segments = Math.max(3, Math.min(14, dist * 2));
+            double phase = (level.getGameTime() % 64) / 64.0 * Math.PI * 2.0;
+            double amp = 0.22;
+            Vec3 waveVec = new Vec3(waveAxis.getStepX(), waveAxis.getStepY(), waveAxis.getStepZ());
+
+            List<Vec3> pts = new ArrayList<>(segments + 1);
+            for (int i = 0; i <= segments; i++) {
+                double t = (double) i / segments;
+                double wave = Math.sin(t * Math.PI * 2.0 * Math.max(1.0, dist * 0.35) + phase) * amp;
+                pts.add(a.lerp(b, t).add(waveVec.scale(wave)));
+            }
 
             Object builder = HANDLES.preset.invoke(null, "trail");
+            builder = HANDLES.silent.invoke(builder);
             builder = HANDLES.color.invoke(builder, rgb);
-            builder = HANDLES.width.invoke(builder, 0.85F);
-            builder = HANDLES.intensity.invoke(builder, 0.9F);
+            builder = HANDLES.width.invoke(builder, 1.55F);
+            builder = HANDLES.intensity.invoke(builder, 1.35F);
             builder = HANDLES.speed.invoke(builder, 1.0F);
-            builder = HANDLES.life.invoke(builder, 32);
-            builder = HANDLES.from.invoke(builder, HANDLES.anchorAt.invoke(null, a));
-            builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, ctrl));
-            builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, b));
+            builder = HANDLES.life.invoke(builder, 34);
+            builder = HANDLES.from.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(0)));
+            for (int i = 1; i < pts.size(); i++) {
+                builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(i)));
+            }
             HANDLES.play.invoke(builder, level);
-        } catch (Throwable ignored) {
-            // Optional compat never crashes gameplay if Arc Effects API changes.
+        } catch (Throwable t) {
+            LOG.warn("[Arc Bases] Failed to emit Arc Effects ribbon span: {}", t.toString());
         }
     }
 
@@ -122,6 +180,7 @@ public final class ArcEffectsCompat {
                                  Vec3 fromPos, Vec3 toPos, float width, float intensity, float speed, int lifeTicks) {
         try {
             Object b = HANDLES.beam.invoke(null, path, style);
+            b = HANDLES.silent.invoke(b);
             b = HANDLES.color.invoke(b, rgb);
             b = HANDLES.width.invoke(b, width);
             b = HANDLES.intensity.invoke(b, intensity);

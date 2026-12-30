@@ -26,11 +26,15 @@ public class ArcFloorHatchBlock extends Block {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
     private static final VoxelShape CLOSED_SHAPE = Block.box(0, 0, 0, 16, 3, 16);
-    private static final VoxelShape OPEN_SHAPE = Shapes.or(
+    private static final VoxelShape RIM_SHAPE = Shapes.or(
             Block.box(0, 0, 0, 16, 3, 2.2),
             Block.box(0, 0, 13.8, 16, 3, 16),
             Block.box(0, 0, 2.2, 2.2, 3, 13.8),
             Block.box(13.8, 0, 2.2, 16, 3, 13.8));
+    private static final VoxelShape OPEN_NORTH = Shapes.or(RIM_SHAPE, Block.box(2.2, 2.8, 13.2, 13.8, 15.5, 15.6));
+    private static final VoxelShape OPEN_SOUTH = Shapes.or(RIM_SHAPE, Block.box(2.2, 2.8, 0.4, 13.8, 15.5, 2.8));
+    private static final VoxelShape OPEN_EAST = Shapes.or(RIM_SHAPE, Block.box(0.4, 2.8, 2.2, 2.8, 15.5, 13.8));
+    private static final VoxelShape OPEN_WEST = Shapes.or(RIM_SHAPE, Block.box(13.2, 2.8, 2.2, 15.6, 15.5, 13.8));
 
     public ArcFloorHatchBlock(Properties properties) {
         super(properties);
@@ -44,7 +48,7 @@ public class ArcFloorHatchBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, ArcPlacementRotation.apply(context.getHorizontalDirection().getOpposite()));
     }
 
     @Override
@@ -60,6 +64,14 @@ public class ArcFloorHatchBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
+        if (!state.getValue(OPEN)) {
+            return CLOSED_SHAPE;
+        }
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> OPEN_SOUTH;
+            case EAST -> OPEN_EAST;
+            case WEST -> OPEN_WEST;
+            default -> OPEN_NORTH;
+        };
     }
 }

@@ -13,16 +13,21 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Heavy blast-resistant concrete & gunmetal jersey barrier that auto-connects horizontally. */
+/** Heavy blast-resistant concrete & gunmetal jersey barrier with symmetric hub & tapered arms. */
 public class ArcJerseyBarrierBlock extends Block {
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
 
-    private static final VoxelShape SHAPE = Block.box(2.5, 0, 2.5, 13.5, 15, 13.5);
+    private static final VoxelShape CORE = Block.box(3, 0, 3, 13, 15.5, 13);
+    private static final VoxelShape ARM_N = Block.box(3, 0, 0, 13, 15.5, 3);
+    private static final VoxelShape ARM_S = Block.box(3, 0, 13, 13, 15.5, 16);
+    private static final VoxelShape ARM_W = Block.box(0, 0, 3, 3, 15.5, 13);
+    private static final VoxelShape ARM_E = Block.box(13, 0, 3, 16, 15.5, 13);
 
     public ArcJerseyBarrierBlock(Properties properties) {
         super(properties);
@@ -76,6 +81,11 @@ public class ArcJerseyBarrierBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        VoxelShape shape = CORE;
+        if (state.getValue(NORTH)) shape = Shapes.or(shape, ARM_N);
+        if (state.getValue(SOUTH)) shape = Shapes.or(shape, ARM_S);
+        if (state.getValue(WEST)) shape = Shapes.or(shape, ARM_W);
+        if (state.getValue(EAST)) shape = Shapes.or(shape, ARM_E);
+        return shape;
     }
 }

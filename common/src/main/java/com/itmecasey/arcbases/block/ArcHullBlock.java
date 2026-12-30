@@ -62,13 +62,7 @@ public class ArcHullBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        Block b = neighbor.getBlock();
-        return b instanceof ArcHullBlock
-                || b instanceof ArcRampBlock
-                || b instanceof ArcPillarBlock
-                || b instanceof ArcElectricDoorBlock
-                || b instanceof ArcCoverBarricadeBlock
-                || b instanceof ArcJerseyBarrierBlock;
+        return neighbor.getBlock() instanceof ArcHullBlock;
     }
 
     private static BooleanProperty propertyFor(Direction dir) {

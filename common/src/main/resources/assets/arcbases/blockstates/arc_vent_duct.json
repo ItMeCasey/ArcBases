@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "arcbases:block/arc_vent_duct"
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_vent_duct",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_vent_duct",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_vent_duct",
+      "y": 270
     }
   }
 }
