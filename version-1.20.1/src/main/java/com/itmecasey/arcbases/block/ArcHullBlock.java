@@ -1,0 +1,81 @@
+package com.itmecasey.arcbases.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+
+/**
+ * Seamless rounded Arc gunmetal hull block. Automatically connects on all 6 faces
+ * to neighboring Arc hull pieces, ramps, pillars, and electric doors with zero manual rotation.
+ */
+public class ArcHullBlock extends Block {
+    public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+    public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+    public static final BooleanProperty EAST = BlockStateProperties.EAST;
+    public static final BooleanProperty WEST = BlockStateProperties.WEST;
+    public static final BooleanProperty UP = BlockStateProperties.UP;
+    public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+
+    public ArcHullBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any()
+                .setValue(NORTH, false)
+                .setValue(SOUTH, false)
+                .setValue(EAST, false)
+                .setValue(WEST, false)
+                .setValue(UP, false)
+                .setValue(DOWN, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        return defaultBlockState()
+                .setValue(NORTH, connectsTo(level.getBlockState(pos.north())))
+                .setValue(SOUTH, connectsTo(level.getBlockState(pos.south())))
+                .setValue(EAST, connectsTo(level.getBlockState(pos.east())))
+                .setValue(WEST, connectsTo(level.getBlockState(pos.west())))
+                .setValue(UP, connectsTo(level.getBlockState(pos.above())))
+                .setValue(DOWN, connectsTo(level.getBlockState(pos.below())));
+    }
+
+    @Override
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
+                                  LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(propertyFor(direction), connectsTo(neighborState));
+    }
+
+    public static boolean connectsTo(BlockState neighbor) {
+        Block b = neighbor.getBlock();
+        return b instanceof ArcHullBlock
+                || b instanceof ArcRampBlock
+                || b instanceof ArcPillarBlock
+                || b instanceof ArcElectricDoorBlock
+                || b instanceof ArcCoverBarricadeBlock
+                || b instanceof ArcJerseyBarrierBlock;
+    }
+
+    private static BooleanProperty propertyFor(Direction dir) {
+        return switch (dir) {
+            case NORTH -> NORTH;
+            case SOUTH -> SOUTH;
+            case EAST -> EAST;
+            case WEST -> WEST;
+            case UP -> UP;
+            case DOWN -> DOWN;
+        };
+    }
+}
