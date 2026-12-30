@@ -16,6 +16,7 @@ import com.itmecasey.arcbases.block.ArcRampBlock;
 import com.itmecasey.arcbases.block.ArcRibbonGlassBlock;
 import com.itmecasey.arcbases.block.ArcRibbonPaneBlock;
 import com.itmecasey.arcbases.block.ArcSandbagBlock;
+import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -145,7 +146,7 @@ public final class ModContent {
         ARC_TOWER_DECK = put(Names.ARC_TOWER_DECK, new Block(
                 blockProps(Names.ARC_TOWER_DECK, MapColor.METAL, 4.0F, 150.0F, SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops().lightLevel(s -> 8).noOcclusion()));
 
-        DOOR_ENTITY = new BlockEntityType<>(ArcDoorBlockEntity::new, Set.of(ARC_BULKHEAD_DOOR, ARC_BLAST_SHUTTER));
+        DOOR_ENTITY = BarelyCoreRegistrations.blockEntityType(ArcDoorBlockEntity::new, ARC_BULKHEAD_DOOR, ARC_BLAST_SHUTTER);
     }
 
     private ModContent() {
