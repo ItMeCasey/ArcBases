@@ -111,6 +111,7 @@ public final class ModContent {
         ARC_RIBBON_GLASS = put(Names.ARC_RIBBON_GLASS, new ArcRibbonGlassBlock(
                 blockProps(Names.ARC_RIBBON_GLASS, MapColor.COLOR_LIGHT_BLUE, 1.8F, 24.0F, SoundType.GLASS)
                         .noOcclusion()
+                        .randomTicks()
                         .lightLevel(s -> 6)
                         .isSuffocating((s, l, p) -> false)));
         ARC_RIBBON_PANE = put(Names.ARC_RIBBON_PANE, new ArcRibbonPaneBlock(
