@@ -1,0 +1,10 @@
+{
+  "stage": "created",
+  "id": "arcbases",
+  "name": "Arc Bases",
+  "repo": "ItMeCasey/ArcBases",
+  "private": false,
+  "approved": "go",
+  "module": "neoforge-26.3",
+  "core": true
+}
