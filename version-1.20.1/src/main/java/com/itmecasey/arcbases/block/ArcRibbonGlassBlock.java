@@ -7,14 +7,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.GlassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Translucent tempered Arc glass with seamless animated waving energy ribbons.
  * When Arc Effects is installed, periodically emits live waving plasma ribbons between neighboring glass blocks.
  */
-public class ArcRibbonGlassBlock extends TransparentBlock {
+public class ArcRibbonGlassBlock extends GlassBlock {
     public ArcRibbonGlassBlock(Properties properties) {
         super(properties);
     }

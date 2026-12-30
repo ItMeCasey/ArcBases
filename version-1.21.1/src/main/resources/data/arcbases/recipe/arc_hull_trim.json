@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "HHH"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "H": {
+      "item": "arcbases:arc_hull"
+    }
+  },
+  "result": {
+    "id": "arcbases:arc_hull_trim",
+    "count": 6
+  }
+}

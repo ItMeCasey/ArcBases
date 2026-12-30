@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "IHI"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "arcbases:arc_hull"
+    }
+  },
+  "result": {
+    "id": "arcbases:arc_roof_ridge",
+    "count": 6
+  }
+}

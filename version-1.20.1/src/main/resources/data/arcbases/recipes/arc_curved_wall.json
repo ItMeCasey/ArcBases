@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HH ",
+    "H  "
+  ],
+  "key": {
+    "H": {
+      "item": "arcbases:arc_hull"
+    }
+  },
+  "result": {
+    "count": 4,
+    "item": "arcbases:arc_curved_wall"
+  }
+}

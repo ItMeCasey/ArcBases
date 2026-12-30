@@ -40,7 +40,7 @@ public class ArcSandbagBlock extends Block {
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
         return !context.isSecondaryUseActive()
                 && context.getItemInHand().is(asItem())
                 && !state.getValue(STACKED);
@@ -87,7 +87,7 @@ public class ArcSandbagBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(STACKED) ? FULL : HALF;
     }
 }

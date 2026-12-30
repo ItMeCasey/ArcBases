@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IHI",
+    " H "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "arcbases:arc_hull"
+    }
+  },
+  "result": {
+    "count": 2,
+    "item": "arcbases:arc_floor_hatch"
+  }
+}

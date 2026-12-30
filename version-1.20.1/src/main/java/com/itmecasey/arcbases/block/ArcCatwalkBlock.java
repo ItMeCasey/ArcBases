@@ -78,7 +78,7 @@ public class ArcCatwalkBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = DECK;
         if (!state.getValue(NORTH)) shape = Shapes.or(shape, RAIL_N);
         if (!state.getValue(SOUTH)) shape = Shapes.or(shape, RAIL_S);

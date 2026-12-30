@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  H",
+    " HH",
+    "HHH"
+  ],
+  "key": {
+    "H": {
+      "item": "arcbases:arc_hull"
+    }
+  },
+  "result": {
+    "count": 6,
+    "item": "arcbases:arc_ramp"
+  }
+}

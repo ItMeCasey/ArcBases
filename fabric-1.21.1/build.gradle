@@ -13,6 +13,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets {
     main {
         java.srcDir '../version-1.21.1/src/main/java'
+        resources.srcDir '../version-1.21.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
     }
     test {
@@ -67,3 +68,5 @@ processResources {
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
+
+tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
