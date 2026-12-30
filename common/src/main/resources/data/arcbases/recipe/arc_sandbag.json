@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "WWW"
+  ],
+  "key": {
+    "S": "minecraft:sand",
+    "W": "minecraft:wheat"
+  },
+  "result": {
+    "id": "arcbases:arc_sandbag",
+    "count": 6
+  }
+}

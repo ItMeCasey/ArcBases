@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "arcbases:block/arc_light_strip"
+    },
+    "facing=up": {
+      "model": "arcbases:block/arc_light_strip",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "arcbases:block/arc_light_strip",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_light_strip",
+      "x": 90
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_light_strip",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_light_strip",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

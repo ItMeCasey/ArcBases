@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GCG",
+    "GRG",
+    "GCG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:cyan_dye",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "arcbases:arc_ribbon_glass",
+    "count": 8
+  }
+}

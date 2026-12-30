@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "arcbases:block/arc_barbed_wire"
+    },
+    "powered=true": {
+      "model": "arcbases:block/arc_barbed_wire_powered"
+    }
+  }
+}

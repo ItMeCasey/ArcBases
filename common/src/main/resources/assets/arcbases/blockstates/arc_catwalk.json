@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcbases:block/arc_catwalk_deck"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_catwalk_rail_n"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_catwalk_rail_n",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_catwalk_rail_n",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_catwalk_rail_n",
+        "y": 270
+      }
+    }
+  ]
+}

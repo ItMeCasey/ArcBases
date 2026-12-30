@@ -1,0 +1,98 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "stacked": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_core"
+      }
+    },
+    {
+      "when": {
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_core_tall"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "stacked": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "stacked": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "stacked": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "stacked": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n_tall"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n_tall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n_tall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_sandbag_arm_n_tall",
+        "y": 270
+      }
+    }
+  ]
+}

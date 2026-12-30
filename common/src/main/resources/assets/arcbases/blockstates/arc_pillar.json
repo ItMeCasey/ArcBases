@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcbases:block/arc_pillar_core"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_pillar_arm_n"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_pillar_arm_n",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_pillar_arm_n",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_pillar_arm_n",
+        "y": 270
+      }
+    }
+  ]
+}

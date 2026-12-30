@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "arcbases:arc_hull",
+    "arcbases:arc_bulkhead_door",
+    "arcbases:arc_blast_shutter",
+    "arcbases:arc_jersey_barrier"
+  ]
+}

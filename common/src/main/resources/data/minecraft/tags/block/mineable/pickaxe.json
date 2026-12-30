@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "arcbases:arc_hull",
+    "arcbases:arc_ramp",
+    "arcbases:arc_catwalk",
+    "arcbases:arc_pillar",
+    "arcbases:arc_floor_hatch",
+    "arcbases:arc_grate",
+    "arcbases:arc_light_strip",
+    "arcbases:arc_ribbon_glass",
+    "arcbases:arc_ribbon_pane",
+    "arcbases:arc_bulkhead_door",
+    "arcbases:arc_blast_shutter",
+    "arcbases:arc_barbed_wire",
+    "arcbases:arc_jersey_barrier",
+    "arcbases:arc_cover_barricade"
+  ]
+}

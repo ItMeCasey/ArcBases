@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "HRH",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "arcbases:arc_hull",
+    "R": "minecraft:redstone",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "arcbases:arc_blast_shutter",
+    "count": 1
+  }
+}

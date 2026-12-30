@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": "arcbases:arc_ribbon_glass"
+  },
+  "result": {
+    "id": "arcbases:arc_ribbon_pane",
+    "count": 16
+  }
+}

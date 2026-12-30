@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "N N",
+    " I ",
+    "N N"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "I": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "arcbases:arc_barbed_wire",
+    "count": 4
+  }
+}

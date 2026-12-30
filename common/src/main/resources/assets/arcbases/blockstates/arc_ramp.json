@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcbases:block/arc_ramp"
+    },
+    "facing=east": {
+      "model": "arcbases:block/arc_ramp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcbases:block/arc_ramp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcbases:block/arc_ramp",
+      "y": 270
+    }
+  }
+}

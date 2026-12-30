@@ -1,0 +1,22 @@
+{
+  "itemGroup.arcbases": "Arc Bases",
+  "block.arcbases.arc_hull": "Arc Hull Block",
+  "block.arcbases.arc_ramp": "Arc Ramp",
+  "block.arcbases.arc_catwalk": "Arc Catwalk",
+  "block.arcbases.arc_pillar": "Arc Pillar",
+  "block.arcbases.arc_floor_hatch": "Arc Floor Hatch",
+  "block.arcbases.arc_grate": "Arc Grate",
+  "block.arcbases.arc_light_strip": "Arc Light Strip",
+  "block.arcbases.arc_ribbon_glass": "Arc Ribbon Glass",
+  "block.arcbases.arc_ribbon_pane": "Arc Ribbon Glass Pane",
+  "block.arcbases.arc_bulkhead_door": "Arc Bulkhead Door",
+  "block.arcbases.arc_blast_shutter": "Arc Blast Shutter",
+  "block.arcbases.arc_sandbag": "Arc Sandbag Wall",
+  "block.arcbases.arc_barbed_wire": "Arc Barbed Wire",
+  "block.arcbases.arc_jersey_barrier": "Arc Jersey Barrier",
+  "block.arcbases.arc_cover_barricade": "Arc Cover Barricade",
+  "message.arcbases.door_mode": "Door mode: %s",
+  "message.arcbases.door_locked": "Door locked (no power or owner-only)",
+  "message.arcbases.door_color": "Glow color: %s",
+  "message.arcbases.not_owner": "Only the owner can change this door."
+}
