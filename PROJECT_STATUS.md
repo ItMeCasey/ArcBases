@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-30
+Updated: 2026-12-31
 Summary: Forcefield windows (SavedData persistence, BarelyCorePayloads sync, ArcWindowConfigScreen GUI, 4 styles, opacity, pass-through, break lock), dyeable blocks, SMWTI plugin, and ModJS/KubeJS scripting ported across all 16 builds (26.4/26.3/26.2/26.1.2/1.21.1 x NeoForge/Forge/Fabric + Forge 1.20.1).
 Spend: none
 
@@ -19,7 +19,7 @@ Spend: none
 
 ## Ports & Modflow Gates (All 16 Builds)
 - [x] Port forcefield windows, `SavedData` persistence, `BarelyCorePayloads` sync, `ArcWindowConfigScreen`, dyeable block tints, and `SelfTest` across all 16 builds (w:4)
-- [~] Run all 5 `modflow` gates (`lint`, `review`, `server`, `client`, `join`) across all 16 builds (w:4)
+- [x] Run all 5 `modflow` gates (`lint`, `review`, `server`, `client`, `join`) across all 16 builds (w:4)
 
 ## Release
 - [x] Playtest approved by Casey with SMWTI, BEI, and Arc Effects loaded (w:3)
