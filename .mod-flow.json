@@ -1,5 +1,5 @@
 {
-  "stage": "tested",
+  "stage": "played",
   "id": "arcbases",
   "name": "Arc Bases",
   "repo": "ItMeCasey/ArcBases",
@@ -8,5 +8,9 @@
   "module": "neoforge-26.3",
   "core": true,
   "tested_commit": "76eb1e50151b6747aee54d844c679e98ae01dbbb",
-  "smoked_commit": "76eb1e50151b6747aee54d844c679e98ae01dbbb"
+  "smoked_commit": "76eb1e50151b6747aee54d844c679e98ae01dbbb",
+  "played": {
+    "date": "2026-12-31",
+    "quote": "no need for showcase. I've seen it already and I approve. continue until ArcBases files are on CF"
+  }
 }
