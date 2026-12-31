@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -38,7 +39,12 @@ public final class ArcWindowSavedData extends SavedData {
     ).apply(inst, ArcWindowSavedData::fromRecords));
 
     public static final SavedDataType<ArcWindowSavedData> TYPE =
-            new SavedDataType<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "windows"), ArcWindowSavedData::new, CODEC);
+            new SavedDataType<>(
+                    Identifier.fromNamespaceAndPath(ModInfo.ID, "windows"),
+                    ArcWindowSavedData::new,
+                    CODEC,
+                    DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+            );
 
     private final Map<Long, ArcWindowSettings.Entry> entries = new HashMap<>();
 
