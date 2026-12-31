@@ -21,7 +21,7 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
     modId="minecraft"
     mandatory=true
-    versionRange="[26.4,26.9)"
+    versionRange="[26.4,26.5)"
     ordering="NONE"
     side="BOTH"
 
