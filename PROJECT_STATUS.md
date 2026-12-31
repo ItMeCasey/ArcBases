@@ -15,7 +15,7 @@ Spend: none
 - [x] Arc Driller-style 3D Watchtower logo (`branding/icon/`) + pixel-font banners (`branding/banners/`) (w:2)
 - [x] Listing kit & lint-clean `curseforge/DESCRIPTION.md` (w:2)
 - [x] Wiki pages & 3D block/recipe visuals deployed (`wiki/arcbases/` in `ItMeCasey/itmecasey.com`) (w:3)
-- [x] CurseForge project created & configured (**ID `1918301`**, pending moderator approval) (w:3)
+- [x] CurseForge project created & configured (**ID `1918301`**, approved and live) (w:3)
 
 ## Ports & Modflow Gates (All 16 Builds)
 - [x] Port forcefield windows, `SavedData` persistence, `BarelyCorePayloads` sync, `ArcWindowConfigScreen`, dyeable block tints, and `SelfTest` across all 16 builds (w:4)
@@ -23,4 +23,4 @@ Spend: none
 
 ## Release
 - [x] Playtest approved by Casey with SMWTI, BEI, and Arc Effects loaded (w:3)
-- [ ] First beta release (`v2026.12.1`) live on GitHub, Maven, and CurseForge (w:3)
+- [x] First beta release (`v2026.12.1`) live on GitHub, Maven, and CurseForge (w:3)
