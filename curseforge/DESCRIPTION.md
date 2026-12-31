@@ -1,6 +1,6 @@
 ![Arc Bases](https://raw.githubusercontent.com/ItMeCasey/ArcBases/main/branding/banners/banner.png)
 
-[![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/arcbases/) [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&logoColor=white)](https://github.com/ItMeCasey/ArcBases)
+[![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/arcbases/) [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&logoColor=white)](https://github.com/ItMeCasey/ArcBases) [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/CJmFc7XPHk)
 
 &nbsp;
 

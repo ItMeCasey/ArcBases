@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://itmecasey.com/wiki/arcbases/">Wiki &amp; Documentation</a> &bull;
+  <a href="https://discord.gg/CJmFc7XPHk">Discord</a> &bull;
   <a href="https://github.com/ItMeCasey/ArcBases/issues">Issues</a>
 </p>
 
