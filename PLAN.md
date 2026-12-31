@@ -84,6 +84,6 @@ All four pillars on NeoForge 26.3 with Barely Core:
 
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] BEI, JEI, REI, EMI (all 29 crafting recipes are standard datapack JSON with `+` recipe transfer, plus `BarelyCoreViewers.itemInfo` pages in BEI/JEI)
+- [x] SMWTI (`@SmwtiPlugin` showing door mode/open state and forcefield window style/opacity/pass-through/lock across NeoForge and Forge, plus automatic FE energy bar via `BarelyCoreStorages.exposeEnergy`; no SMWTI build on Fabric)
+- [x] ModJS global (`ArcBases` via `ModJsBridge`), then the KubeJS bridge (`KubeJsBridge` startup helper) and datapack JSON

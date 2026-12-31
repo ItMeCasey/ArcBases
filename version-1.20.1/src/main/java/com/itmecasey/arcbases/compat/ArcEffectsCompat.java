@@ -1,21 +1,87 @@
 package com.itmecasey.arcbases.compat;
 
+import com.itmecasey.arcbases.ArcForcefieldStyle;
+import com.itmecasey.arcbases.ArcWindowAccess;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Optional integration bridge for Arc Effects.
- * Uses pure reflection so Arc Bases has zero hard dependency on Arc Effects:
- * - When Arc Effects is installed: plays the dedicated {@code preset("trail")} Catmull-Rom smooth ribbon
- *   effect through curved anchor points across connected Arc Ribbon Glass blocks, {@code beam("wave", "lightning")}
- *   arcs on powered shock wire, and energy ring pulses on electric doors.
- * - When absent: falls back cleanly to vanilla {@link ParticleTypes#ELECTRIC_SPARK}.
+ * Uses pure reflection so Arc Bases has zero hard dependency on Arc Effects.
  */
 public final class ArcEffectsCompat {
+    private static final Logger LOG = LoggerFactory.getLogger("arcbases");
     private static final Handles HANDLES = detect();
+    private static final int MAX_SPAN = 32;
+    private static volatile boolean forcefieldActive;
+    private static volatile Consumer<BlockPos> forcefieldDirtyHook;
+    private static volatile Consumer<BlockPos> forcefieldSettingsHook;
+    private static volatile Consumer<BlockPos> windowConfigOpener;
+    private static volatile WindowUpdateSender windowUpdateSender;
+
+    @FunctionalInterface
+    public interface WindowUpdateSender {
+        void send(BlockPos pos, ArcForcefieldStyle style, int opacityPct,
+                  ArcWindowAccess access, boolean locked, int colorIndex);
+    }
+
+    public static void setForcefieldClientBridge(boolean active, Consumer<BlockPos> dirtyHook,
+                                                 Consumer<BlockPos> settingsHook) {
+        forcefieldActive = active;
+        forcefieldDirtyHook = dirtyHook;
+        forcefieldSettingsHook = settingsHook;
+    }
+
+    public static void notifyForcefieldSettings(BlockPos pos) {
+        Consumer<BlockPos> hook = forcefieldSettingsHook;
+        if (hook != null && pos != null) {
+            hook.accept(pos);
+        }
+    }
+
+    public static void setWindowConfigOpener(Consumer<BlockPos> opener) {
+        windowConfigOpener = opener;
+    }
+
+    public static void openWindowConfig(BlockPos pos) {
+        Consumer<BlockPos> opener = windowConfigOpener;
+        if (opener != null && pos != null) {
+            opener.accept(pos);
+        }
+    }
+
+    public static void setWindowUpdateSender(WindowUpdateSender sender) {
+        windowUpdateSender = sender;
+    }
+
+    public static void sendWindowUpdate(BlockPos pos, ArcForcefieldStyle style, int opacityPct,
+                                        ArcWindowAccess access, boolean locked, int colorIndex) {
+        WindowUpdateSender sender = windowUpdateSender;
+        if (sender != null && pos != null) {
+            sender.send(pos, style, opacityPct, access, locked, colorIndex);
+        }
+    }
+
+    public static boolean isForcefieldActive() {
+        return forcefieldActive;
+    }
+
+    public static void markForcefieldDirty(BlockPos pos) {
+        Consumer<BlockPos> hook = forcefieldDirtyHook;
+        if (hook != null && pos != null) {
+            hook.accept(pos);
+        }
+    }
 
     private record Handles(
             Method preset,
@@ -26,6 +92,7 @@ public final class ArcEffectsCompat {
             Method intensity,
             Method speed,
             Method life,
+            Method silent,
             Method from,
             Method to,
             Method play
@@ -41,7 +108,7 @@ public final class ArcEffectsCompat {
             Class<?> api = Class.forName("com.itmecasey.arceffects.api.ArcEffects", false, cl);
             Class<?> builder = Class.forName("com.itmecasey.arceffects.api.ArcEffects$Builder", false, cl);
             Class<?> anchor = Class.forName("com.itmecasey.arceffects.api.Anchor", false, cl);
-            return new Handles(
+            Handles h = new Handles(
                     api.getMethod("preset", String.class),
                     api.getMethod("beam", String.class, String.class),
                     anchor.getMethod("at", Vec3.class),
@@ -50,11 +117,15 @@ public final class ArcEffectsCompat {
                     builder.getMethod("intensity", float.class),
                     builder.getMethod("speed", float.class),
                     builder.getMethod("life", int.class),
+                    builder.getMethod("silent"),
                     builder.getMethod("from", anchor),
                     builder.getMethod("to", anchor),
                     builder.getMethod("play", ServerLevel.class)
             );
-        } catch (Throwable ignored) {
+            LOG.info("[Arc Bases] Arc Effects detected — smooth 'trail' ribbons enabled!");
+            return h;
+        } catch (Throwable t) {
+            LOG.info("[Arc Bases] Arc Effects not detected ({}) — using vanilla fallback.", t.getClass().getSimpleName());
             return null;
         }
     }
@@ -63,34 +134,70 @@ public final class ArcEffectsCompat {
         return HANDLES != null;
     }
 
-    /** Plays the dedicated Arc Effects {@code trail} ribbon effect waving across neighboring ribbon glass blocks. */
-    public static void emitRibbonWave(ServerLevel level, BlockPos start, BlockPos end, int rgb) {
+    public static void emitConnectedRibbons(ServerLevel level, BlockPos pos, Block block, int rgb) {
         if (HANDLES == null) {
             return;
         }
-        try {
-            Vec3 a = new Vec3(start.getX() + 0.5, start.getY() + 0.5, start.getZ() + 0.5);
-            Vec3 b = new Vec3(end.getX() + 0.5, end.getY() + 0.5, end.getZ() + 0.5);
-            Vec3 mid = a.add(b).scale(0.5);
-            double wave = (level.getGameTime() % 40 < 20 ? 0.18 : -0.18);
-            Vec3 ctrl = mid.add(0.0, wave, 0.0);
-
-            Object builder = HANDLES.preset.invoke(null, "trail");
-            builder = HANDLES.color.invoke(builder, rgb);
-            builder = HANDLES.width.invoke(builder, 0.85F);
-            builder = HANDLES.intensity.invoke(builder, 0.9F);
-            builder = HANDLES.speed.invoke(builder, 1.0F);
-            builder = HANDLES.life.invoke(builder, 32);
-            builder = HANDLES.from.invoke(builder, HANDLES.anchorAt.invoke(null, a));
-            builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, ctrl));
-            builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, b));
-            HANDLES.play.invoke(builder, level);
-        } catch (Throwable ignored) {
-            // Optional compat never crashes gameplay if Arc Effects API changes.
+        if (!level.getBlockState(pos.west()).is(block) && level.getBlockState(pos.east()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.EAST);
+            emitRibbonSpan(level, pos, end, Direction.UP, rgb);
+        }
+        if (!level.getBlockState(pos.north()).is(block) && level.getBlockState(pos.south()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.SOUTH);
+            emitRibbonSpan(level, pos, end, Direction.UP, rgb);
+        }
+        if (!level.getBlockState(pos.above()).is(block) && level.getBlockState(pos.below()).is(block)) {
+            BlockPos end = scan(level, pos, block, Direction.DOWN);
+            emitRibbonSpan(level, pos, end, Direction.EAST, rgb);
         }
     }
 
-    /** Spawns crisp electric shock arcs/sparks for powered barbed wire. */
+    private static BlockPos scan(ServerLevel level, BlockPos start, Block block, Direction dir) {
+        BlockPos cur = start;
+        for (int i = 0; i < MAX_SPAN; i++) {
+            BlockPos next = cur.relative(dir);
+            if (!level.getBlockState(next).is(block)) {
+                break;
+            }
+            cur = next;
+        }
+        return cur;
+    }
+
+    private static void emitRibbonSpan(ServerLevel level, BlockPos start, BlockPos end, Direction waveAxis, int rgb) {
+        try {
+            Vec3 a = Vec3.atCenterOf(start);
+            Vec3 b = Vec3.atCenterOf(end);
+            int dist = Math.max(1, start.distManhattan(end));
+            int segments = Math.max(3, Math.min(14, dist * 2));
+            double phase = (level.getGameTime() % 64) / 64.0 * Math.PI * 2.0;
+            double amp = 0.22;
+            Vec3 waveVec = new Vec3(waveAxis.getStepX(), waveAxis.getStepY(), waveAxis.getStepZ());
+
+            List<Vec3> pts = new ArrayList<>(segments + 1);
+            for (int i = 0; i <= segments; i++) {
+                double t = (double) i / segments;
+                double wave = Math.sin(t * Math.PI * 2.0 * Math.max(1.0, dist * 0.35) + phase) * amp;
+                pts.add(a.lerp(b, t).add(waveVec.scale(wave)));
+            }
+
+            Object builder = HANDLES.preset.invoke(null, "trail");
+            builder = HANDLES.silent.invoke(builder);
+            builder = HANDLES.color.invoke(builder, rgb);
+            builder = HANDLES.width.invoke(builder, 1.55F);
+            builder = HANDLES.intensity.invoke(builder, 1.35F);
+            builder = HANDLES.speed.invoke(builder, 1.0F);
+            builder = HANDLES.life.invoke(builder, 46);
+            builder = HANDLES.from.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(0)));
+            for (int i = 1; i < pts.size(); i++) {
+                builder = HANDLES.to.invoke(builder, HANDLES.anchorAt.invoke(null, pts.get(i)));
+            }
+            HANDLES.play.invoke(builder, level);
+        } catch (Throwable t) {
+            LOG.warn("[Arc Bases] Failed to emit Arc Effects ribbon span: {}", t.toString());
+        }
+    }
+
     public static void emitShockSparks(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.5;
@@ -104,7 +211,6 @@ public final class ArcEffectsCompat {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, HANDLES != null ? 6 : 4, 0.3, 0.25, 0.3, 0.04);
     }
 
-    /** Spawns a subtle cyan energy pulse when an electric door switches mode or slides open. */
     public static void emitDoorPulse(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.0;
@@ -122,6 +228,7 @@ public final class ArcEffectsCompat {
                                  Vec3 fromPos, Vec3 toPos, float width, float intensity, float speed, int lifeTicks) {
         try {
             Object b = HANDLES.beam.invoke(null, path, style);
+            b = HANDLES.silent.invoke(b);
             b = HANDLES.color.invoke(b, rgb);
             b = HANDLES.width.invoke(b, width);
             b = HANDLES.intensity.invoke(b, intensity);
@@ -131,7 +238,6 @@ public final class ArcEffectsCompat {
             b = HANDLES.to.invoke(b, HANDLES.anchorAt.invoke(null, toPos));
             HANDLES.play.invoke(b, level);
         } catch (Throwable ignored) {
-            // Optional compat never crashes gameplay if Arc Effects API changes.
         }
     }
 }

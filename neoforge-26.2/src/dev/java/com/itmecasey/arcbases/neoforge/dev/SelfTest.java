@@ -51,10 +51,36 @@ public final class SelfTest {
             check("arc_hull auto-connects east-west", hullA.getValue(ArcHullBlock.EAST) && hullB.getValue(ArcHullBlock.WEST));
             check("arc_hull keeps unattached sides false", !hullA.getValue(ArcHullBlock.NORTH) && !hullA.getValue(ArcHullBlock.UP));
 
-            // Ribbon glass placement
+            // Ribbon glass & standalone forcefield pane placement +SavedData persistence
             BlockPos glassPos = base.offset(0, 0, 2);
             level.setBlock(glassPos, ModContent.ARC_RIBBON_GLASS.defaultBlockState(), Block.UPDATE_ALL);
             check("arc_ribbon_glass places", level.getBlockState(glassPos).is(ModContent.ARC_RIBBON_GLASS));
+
+            BlockPos panePos = base.offset(0, 0, 4);
+            level.setBlock(panePos, ModContent.ARC_RIBBON_PANE.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(panePos.east(), ModContent.ARC_RIBBON_PANE.defaultBlockState(), Block.UPDATE_ALL);
+            check("arc_ribbon_pane auto-connects along X plane",
+                    level.getBlockState(panePos).getValue(com.itmecasey.arcbases.block.ArcRibbonPaneBlock.EAST)
+                            && level.getBlockState(panePos.east()).getValue(com.itmecasey.arcbases.block.ArcRibbonPaneBlock.WEST));
+            com.itmecasey.arcbases.ArcWindowSettings.applyServerConnected(
+                    level, panePos,
+                    com.itmecasey.arcbases.ArcForcefieldStyle.HEX_LATTICE,
+                    0.55F,
+                    com.itmecasey.arcbases.ArcWindowAccess.PLAYERS_ONLY,
+                    true,
+                    com.itmecasey.arcbases.ArcGlowColor.ORANGE,
+                    null,
+                    true);
+            com.itmecasey.arcbases.ArcWindowSettings.Entry savedWin = com.itmecasey.arcbases.ArcWindowSettings.get(level, panePos.east());
+            check("arc_window_settings persists & propagates across connected pane",
+                    savedWin.style() == com.itmecasey.arcbases.ArcForcefieldStyle.HEX_LATTICE
+                            && savedWin.locked()
+                            && level.getBlockState(panePos.east()).getValue(com.itmecasey.arcbases.block.ArcRibbonPaneBlock.COLOR)
+                                    == com.itmecasey.arcbases.ArcGlowColor.ORANGE);
+            level.removeBlock(panePos.east(), false);
+            level.removeBlock(panePos, false);
+            com.itmecasey.arcbases.ArcWindowSettings.onBlockBroken(level, panePos);
+            com.itmecasey.arcbases.ArcWindowSettings.onBlockBroken(level, panePos.east());
 
             // Electric bulkhead door placement + block entity + energy receive
             BlockPos doorPos = base.offset(2, 0, 2);

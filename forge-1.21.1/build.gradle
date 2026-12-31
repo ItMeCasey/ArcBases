@@ -13,11 +13,16 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets {
     main {
         java.srcDir '../version-1.21.1/src/main/java'
+        if (project.hasProperty('devTools')) {
+            java.srcDir 'src/dev/java'
+        }
         resources.srcDir '../version-1.21.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 
@@ -39,13 +44,13 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    if (imcUser && imcPass) {
-        maven {
-            name = 'ItMeCasey Maven'
-            url = 'https://itmecasey.com/maven'
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        if (imcUser && imcPass) {
             credentials { username = imcUser; password = imcPass }
-            content { includeGroup 'com.itmecasey' }
         }
+        content { includeGroup 'com.itmecasey' }
     }
     mavenCentral()
 }
@@ -76,3 +81,8 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 
 tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+sourceSets.main.java.srcDir '../version-1.21.1/src/smwti/java'
+dependencies {
+    compileOnly 'com.itmecasey:smwti-api:1.21.1-forge-2026.11.7'
+}

@@ -12,8 +12,7 @@ public final class NeoForgeEntry {
     public NeoForgeEntry(IEventBus modBus) {
         ArcBases.init();
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            ArcGhostPreview.register(modBus);
-            ArcGlowColors.register(modBus);
+            NeoForgeClientInit.init(modBus);
         }
         if (System.getenv("MOD_SELFTEST") != null) {
             try {

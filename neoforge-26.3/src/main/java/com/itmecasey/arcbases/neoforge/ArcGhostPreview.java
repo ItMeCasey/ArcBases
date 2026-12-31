@@ -7,6 +7,8 @@ import com.itmecasey.arcbases.block.ArcFloorHatchBlock;
 import com.itmecasey.arcbases.block.ArcJerseyBarrierBlock;
 import com.itmecasey.arcbases.block.ArcPlacementRotation;
 import com.itmecasey.arcbases.block.ArcRampBlock;
+import com.itmecasey.arcbases.block.ArcRibbonGlassBlock;
+import com.itmecasey.arcbases.block.ArcRibbonPaneBlock;
 import com.itmecasey.arcbases.block.ArcSandbagBlock;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -156,6 +158,36 @@ public final class ArcGhostPreview {
             state = state.setValue(ArcFloorHatchBlock.FACING, facing);
         } else if (block instanceof ArcElectricDoorBlock) {
             state = state.setValue(ArcElectricDoorBlock.FACING, facing);
+        } else if (block instanceof ArcRibbonPaneBlock) {
+            Direction.Axis axis = null;
+            BlockState clickedState = mc.level.getBlockState(hit.getBlockPos());
+            if (clickedState.is(block)) {
+                axis = clickedState.getValue(ArcRibbonPaneBlock.AXIS);
+            }
+            if (axis == null) {
+                for (Direction d : DIRS) {
+                    BlockState ns = mc.level.getBlockState(pos.relative(d));
+                    if (ns.is(block)) {
+                        axis = ns.getValue(ArcRibbonPaneBlock.AXIS);
+                        break;
+                    }
+                }
+            }
+            if (axis == null) {
+                int rot = ArcPlacementRotation.getTurns();
+                if (rot == 1) {
+                    axis = Direction.Axis.X;
+                } else if (rot == 2) {
+                    axis = Direction.Axis.Z;
+                } else if (rot == 3) {
+                    axis = Direction.Axis.Y;
+                } else if (Math.abs(mc.player.getXRot()) > 45.0F) {
+                    axis = Direction.Axis.Y;
+                } else {
+                    axis = facing.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+                }
+            }
+            state = state.setValue(ArcRibbonPaneBlock.AXIS, axis);
         }
 
         CachedPreview preview = getPreview(mc, state, pos);
@@ -200,14 +232,17 @@ public final class ArcGhostPreview {
         return block instanceof ArcFacingBlock
                 || block instanceof ArcRampBlock
                 || block instanceof ArcFloorHatchBlock
-                || block instanceof ArcElectricDoorBlock;
+                || block instanceof ArcElectricDoorBlock
+                || block instanceof ArcRibbonPaneBlock;
     }
 
     private static boolean isPreviewable(Block block) {
         return isRotatable(block)
                 || block instanceof ArcJerseyBarrierBlock
                 || block instanceof ArcCoverBarricadeBlock
-                || block instanceof ArcSandbagBlock;
+                || block instanceof ArcSandbagBlock
+                || block instanceof ArcRibbonGlassBlock
+                || block instanceof ArcRibbonPaneBlock;
     }
 
     private static void drawArrow(VertexConsumer vc, Matrix4f mat, Direction forward, float y) {

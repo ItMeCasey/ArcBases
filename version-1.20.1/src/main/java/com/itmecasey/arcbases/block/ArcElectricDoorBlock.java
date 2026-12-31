@@ -146,12 +146,12 @@ public class ArcElectricDoorBlock extends Block implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ArcDoorBlockEntity(pos, state);
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new ArcDoorBlockEntity(pos, state) : null;
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return type == ModContent.DOOR_ENTITY
+        return type == ModContent.DOOR_ENTITY && state.getValue(HALF) == DoubleBlockHalf.LOWER
                 ? (lvl, pos, st, be) -> ArcDoorBlockEntity.tick(lvl, pos, st, (ArcDoorBlockEntity) be)
                 : null;
     }

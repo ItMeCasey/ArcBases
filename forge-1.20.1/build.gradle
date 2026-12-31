@@ -13,6 +13,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 sourceSets {
     main {
         java.srcDir '../version-1.20.1/src/main/java'
+        if (project.hasProperty('devTools')) {
+            java.srcDir 'src/dev/java'
+        }
         resources.srcDir '../version-1.20.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
         resources.exclude 'data/arcbases/loot_table/**'
@@ -21,8 +24,12 @@ sourceSets {
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
+
+sourceSets.main.output.resourcesDir = sourceSets.main.java.destinationDirectory.get().asFile
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
@@ -45,13 +52,13 @@ def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMa
 repositories {
     mavenCentral()
     maven { name = 'Forge'; url = 'https://maven.minecraftforge.net' }
-    if (imcUser && imcPass) {
-        maven {
-            name = 'ItMeCasey Maven'
-            url = 'https://itmecasey.com/maven'
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        if (imcUser && imcPass) {
             credentials { username = imcUser; password = imcPass }
-            content { includeGroup 'com.itmecasey' }
         }
+        content { includeGroup 'com.itmecasey' }
     }
 }
 
@@ -81,3 +88,12 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 
 tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+jar {
+    finalizedBy 'reobfJar'
+}
+
+sourceSets.main.java.srcDir '../version-1.20.1/src/smwti/java'
+dependencies {
+    compileOnly fg.deobf('com.itmecasey:smwti-api:1.20.1-forge-2026.11.7')
+}

@@ -13,11 +13,16 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets {
     main {
         java.srcDir '../version-1.21.1/src/main/java'
+        if (project.hasProperty('devTools')) {
+            java.srcDir 'src/dev/java'
+        }
         resources.srcDir '../version-1.21.1/src/main/resources'
         resources.srcDir '../common/src/main/resources'
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 
@@ -32,13 +37,13 @@ def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenU
 def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
 repositories {
     maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
-    if (imcUser && imcPass) {
-        maven {
-            name = 'ItMeCasey Maven'
-            url = 'https://itmecasey.com/maven'
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        if (imcUser && imcPass) {
             credentials { username = imcUser; password = imcPass }
-            content { includeGroup 'com.itmecasey' }
         }
+        content { includeGroup 'com.itmecasey' }
     }
     mavenCentral()
 }
@@ -70,3 +75,7 @@ processResources {
 }
 
 tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}

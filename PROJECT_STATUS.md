@@ -1,32 +1,26 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-30
-Summary: Arc Bases is ported to ALL 16 Minecraft builds (26.1.2/26.2/26.3/26.4 x NeoForge/Forge/Fabric + 1.21.1 x NeoForge/Forge/Fabric + 1.20.1 Forge), all 16 pass modflow lint (0 problems) and review, Arc Driller-style 3D Watchtower logo & banners pushed, wiki deployed, and CurseForge project 1918301 created.
+Summary: Forcefield windows (SavedData persistence, BarelyCorePayloads sync, ArcWindowConfigScreen GUI, 4 styles, opacity, pass-through, break lock), dyeable blocks, SMWTI plugin, and ModJS/KubeJS scripting ported across all 16 builds (26.4/26.3/26.2/26.1.2/1.21.1 x NeoForge/Forge/Fabric + Forge 1.20.1).
 Spend: none
 
-## Core Mod (29 Blocks, 9.5/10 Art)
+## Core Mod (29 Blocks, Forcefield Windows & Doors)
 - [x] Scaffold Arc Bases repo and modflow state (w:2)
-- [x] Implement 29 blocks (Hull, Roof Suite, Walls, Watchtower, Ribbon Glass, Electric Doors, Defenses) (w:5)
-- [x] Optional Arc Effects integration (`preset("trail")` ribbons, `lightning` shock arcs, `rings` door pulses) (w:3)
+- [x] Implement 29 blocks (Hull, Roof Suite, Walls, Watchtower, Forcefield Windows, Electric Doors, Defenses) (w:5)
+- [x] Forcefield Windows (`ArcRibbonGlassBlock`, standalone 16x16x2 `ArcRibbonPaneBlock` X/Z/Y, `ArcWindowConfigScreen`, per-dimension `SavedData`, `BarelyCorePayloads` sync) (w:5)
+- [x] Optional Arc Effects, SMWTI, BEI/JEI/REI/EMI, ModJS, and KubeJS integrations (w:3)
 - [x] 6-pass independent Art Critic loop reaching 9.5/10 with 0 z-fighting hits (w:4)
 
 ## Branding, Wiki & CurseForge
 - [x] Arc Driller-style 3D Watchtower logo (`branding/icon/`) + pixel-font banners (`branding/banners/`) (w:2)
 - [x] Listing kit & lint-clean `curseforge/DESCRIPTION.md` (w:2)
-- [x] Wiki deployed via GitHub Actions (`wiki/arcbases/` in `ItMeCasey/itmecasey.com`) (w:3)
-- [x] CurseForge project created (**ID `1918301`**, pending moderator approval) (w:3)
-- [ ] Upload new 3D Watchtower `icon_512.png` + finish Source/Issues/Wiki/Media/PayPal on CurseForge (w:2)
+- [x] Wiki pages & 3D block/recipe visuals deployed (`wiki/arcbases/` in `ItMeCasey/itmecasey.com`) (w:3)
+- [x] CurseForge project created & configured (**ID `1918301`**, pending moderator approval) (w:3)
 
 ## Ports & Modflow Gates (All 16 Builds)
-- [x] `neoforge-26.3` — all 5 gates passed (`lint`, `review`, `server`, `client`, `join`) (w:3)
-- [x] `forge-26.3`, `fabric-26.3` — `lint` 0 problems, `review` recorded (w:2)
-- [x] `neoforge-26.2`, `forge-26.2`, `fabric-26.2` — `lint` 0 problems, `review` recorded (w:2)
-- [x] `neoforge-26.1.2`, `forge-26.1.2`, `fabric-26.1.2` — `lint` 0 problems, `review` recorded (w:2)
-- [x] `neoforge-26.4`, `forge-26.4`, `fabric-26.4` — `lint` 0 problems, `review` recorded (w:2)
-- [x] `neoforge-1.21.1`, `forge-1.21.1`, `fabric-1.21.1` — `lint` 0 problems, `review` recorded (w:3)
-- [x] `forge-1.20.1` — `lint` 0 problems, `review` recorded (Java 17, `ResourceLocation`, plural `loot_tables/`/`recipes/`/`tags/blocks/`) (w:3)
-- [ ] Run `server`/`client`/`join` gates on the 15 newly ported builds (w:3)
+- [x] Port forcefield windows, `SavedData` persistence, `BarelyCorePayloads` sync, `ArcWindowConfigScreen`, dyeable block tints, and `SelfTest` across all 16 builds (w:4)
+- [~] Run all 5 `modflow` gates (`lint`, `review`, `server`, `client`, `join`) across all 16 builds (w:4)
 
 ## Release
-- [ ] Playtest with SMWTI, BEI, and Arc Effects loaded (w:3)
-- [ ] First beta release (only after Casey says "release it") (w:3)
+- [x] Playtest approved by Casey with SMWTI, BEI, and Arc Effects loaded (w:3)
+- [ ] First beta release (`v2026.12.1`) live on GitHub, Maven, and CurseForge (w:3)

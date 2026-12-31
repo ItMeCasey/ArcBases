@@ -4,12 +4,19 @@
   "version": "${version}",
   "name": "${mod_name}",
   "description": "${mod_description}",
-  "authors": ["${mod_authors}"],
+  "authors": [
+    "${mod_authors}"
+  ],
   "license": "${mod_license}",
   "icon": "icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.itmecasey.arcbases.fabric.FabricEntry"]
+    "main": [
+      "com.itmecasey.arcbases.fabric.FabricEntry"
+    ],
+    "client": [
+      "com.itmecasey.arcbases.fabric.FabricClientEntry"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

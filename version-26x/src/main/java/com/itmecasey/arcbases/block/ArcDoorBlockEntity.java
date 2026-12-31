@@ -188,6 +188,7 @@ public class ArcDoorBlockEntity extends BlockEntity {
         if (level instanceof ServerLevel sl) {
             ArcEffectsCompat.emitDoorPulse(sl, pos);
         }
+        com.itmecasey.arcbases.script.ArcBasesScriptApi.fireDoorToggle(level, pos, shouldOpen);
     }
 
     private void sync() {

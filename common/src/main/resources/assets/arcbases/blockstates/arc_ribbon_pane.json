@@ -1,76 +1,111 @@
 {
   "multipart": [
     {
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_post"
-      }
-    },
-    {
       "when": {
-        "north": "true"
+        "axis": "x",
+        "up": "false"
       },
       "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_side"
+        "model": "arcbases:block/arc_ff_pane_top_x"
       }
     },
     {
       "when": {
-        "east": "true"
+        "axis": "x",
+        "down": "false"
       },
       "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_side",
-        "y": 90
+        "model": "arcbases:block/arc_ff_pane_bot_x"
       }
     },
     {
       "when": {
-        "south": "true"
-      },
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_side_alt"
-      }
-    },
-    {
-      "when": {
-        "west": "true"
-      },
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_side_alt",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "north": "false"
-      },
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_noside"
-      }
-    },
-    {
-      "when": {
-        "east": "false"
-      },
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_noside_alt"
-      }
-    },
-    {
-      "when": {
-        "south": "false"
-      },
-      "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_noside_alt",
-        "y": 90
-      }
-    },
-    {
-      "when": {
+        "axis": "x",
         "west": "false"
       },
       "apply": {
-        "model": "arcbases:block/arc_ribbon_pane_noside",
-        "y": 270
+        "model": "arcbases:block/arc_ff_pane_left_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "east": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_right_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "up": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_top_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "down": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_bot_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "west": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_left_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "east": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_right_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "up": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_n_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "down": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_s_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "west": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_w_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "east": "false"
+      },
+      "apply": {
+        "model": "arcbases:block/arc_ff_pane_e_y"
       }
     }
   ]

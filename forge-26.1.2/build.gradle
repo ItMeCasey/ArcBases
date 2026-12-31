@@ -24,6 +24,8 @@ sourceSets {
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 
@@ -51,13 +53,13 @@ repositories {
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
     mavenCentral()
-    if (imcUser && imcPass) {
-        maven {
-            name = 'ItMeCasey Maven'
-            url = 'https://itmecasey.com/maven'
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        if (imcUser && imcPass) {
             credentials { username = imcUser; password = imcPass }
-            content { includeGroup 'com.itmecasey' }
         }
+        content { includeGroup 'com.itmecasey' }
     }
 }
 
@@ -91,3 +93,8 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
+
+sourceSets.main.java.srcDir '../common/src/smwti/java'
+dependencies {
+    compileOnly 'com.itmecasey:smwti-api:26.1.2-forge-2026.11.7'
+}

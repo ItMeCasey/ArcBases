@@ -48,6 +48,9 @@ public class ArcDoorBlockEntity extends BlockEntity {
     private float openProgress;
     private float prevOpenProgress;
     private DoorStateLogic.StatusColor statusColor = DoorStateLogic.StatusColor.RED;
+    private AABB cachedProximityBox;
+    private double cachedProximityRadius = -1.0;
+    private boolean lastNearby;
     private BarelyCoreBattery battery = new BarelyCoreBattery(10000, 500, 0, this::setChanged);
 
     public ArcDoorBlockEntity(BlockPos pos, BlockState state) {
@@ -131,12 +134,19 @@ public class ArcDoorBlockEntity extends BlockEntity {
         }
 
         boolean powered = be.isPowered();
-        boolean redstone = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+        boolean redstone = (be.mode == DoorMode.REDSTONE)
+                && (level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()));
         boolean nearby = false;
         if (powered && be.mode == DoorMode.PROXIMITY) {
-            double r = ArcBasesConfig.doorProximityRadius();
-            AABB box = new AABB(pos).inflate(r, r * 0.65, r);
-            nearby = !level.getEntitiesOfClass(Player.class, box, be::isOwnerOrCreative).isEmpty();
+            if (((level.getGameTime() + pos.hashCode()) % 5) == 0 || be.cachedProximityBox == null) {
+                double r = ArcBasesConfig.doorProximityRadius();
+                if (be.cachedProximityBox == null || be.cachedProximityRadius != r) {
+                    be.cachedProximityRadius = r;
+                    be.cachedProximityBox = new AABB(pos).inflate(r, r * 0.65, r);
+                }
+                be.lastNearby = !level.getEntitiesOfClass(Player.class, be.cachedProximityBox, be::isOwnerOrCreative).isEmpty();
+            }
+            nearby = be.lastNearby;
         }
 
         DoorStateLogic.Decision decision = DoorStateLogic.evaluate(powered, be.mode, redstone, be.manualOpen, nearby);
@@ -177,6 +187,7 @@ public class ArcDoorBlockEntity extends BlockEntity {
         if (level instanceof ServerLevel sl) {
             ArcEffectsCompat.emitDoorPulse(sl, pos);
         }
+        com.itmecasey.arcbases.script.ArcBasesScriptApi.fireDoorToggle(level, pos, shouldOpen);
     }
 
     private void sync() {

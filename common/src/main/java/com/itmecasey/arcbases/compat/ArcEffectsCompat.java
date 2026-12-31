@@ -1,8 +1,11 @@
 package com.itmecasey.arcbases.compat;
 
+import com.itmecasey.arcbases.ArcForcefieldStyle;
+import com.itmecasey.arcbases.ArcWindowAccess;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,16 +17,71 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Optional integration bridge for Arc Effects.
- * Uses pure reflection so Arc Bases has zero hard dependency on Arc Effects:
- * - For connected Arc Ribbon Glass & Panes: emits ONE continuous, solid, silent {@code preset("trail")}
- *   flowing ribbon spanning the full connected run from left-to-right and top-to-bottom.
- * - For powered shock wire: {@code beam("wave", "lightning")}.
- * - For electric doors: {@code beam("straight", "rings")}.
+ * Uses pure reflection so Arc Bases has zero hard dependency on Arc Effects.
  */
 public final class ArcEffectsCompat {
     private static final Logger LOG = LoggerFactory.getLogger("arcbases");
     private static final Handles HANDLES = detect();
     private static final int MAX_SPAN = 32;
+    private static volatile boolean forcefieldActive;
+    private static volatile Consumer<BlockPos> forcefieldDirtyHook;
+    private static volatile Consumer<BlockPos> forcefieldSettingsHook;
+    private static volatile Consumer<BlockPos> windowConfigOpener;
+    private static volatile WindowUpdateSender windowUpdateSender;
+
+    @FunctionalInterface
+    public interface WindowUpdateSender {
+        void send(BlockPos pos, ArcForcefieldStyle style, int opacityPct,
+                  ArcWindowAccess access, boolean locked, int colorIndex);
+    }
+
+    public static void setForcefieldClientBridge(boolean active, Consumer<BlockPos> dirtyHook,
+                                                 Consumer<BlockPos> settingsHook) {
+        forcefieldActive = active;
+        forcefieldDirtyHook = dirtyHook;
+        forcefieldSettingsHook = settingsHook;
+    }
+
+    public static void notifyForcefieldSettings(BlockPos pos) {
+        Consumer<BlockPos> hook = forcefieldSettingsHook;
+        if (hook != null && pos != null) {
+            hook.accept(pos);
+        }
+    }
+
+    public static void setWindowConfigOpener(Consumer<BlockPos> opener) {
+        windowConfigOpener = opener;
+    }
+
+    public static void openWindowConfig(BlockPos pos) {
+        Consumer<BlockPos> opener = windowConfigOpener;
+        if (opener != null && pos != null) {
+            opener.accept(pos);
+        }
+    }
+
+    public static void setWindowUpdateSender(WindowUpdateSender sender) {
+        windowUpdateSender = sender;
+    }
+
+    public static void sendWindowUpdate(BlockPos pos, ArcForcefieldStyle style, int opacityPct,
+                                        ArcWindowAccess access, boolean locked, int colorIndex) {
+        WindowUpdateSender sender = windowUpdateSender;
+        if (sender != null && pos != null) {
+            sender.send(pos, style, opacityPct, access, locked, colorIndex);
+        }
+    }
+
+    public static boolean isForcefieldActive() {
+        return forcefieldActive;
+    }
+
+    public static void markForcefieldDirty(BlockPos pos) {
+        Consumer<BlockPos> hook = forcefieldDirtyHook;
+        if (hook != null && pos != null) {
+            hook.accept(pos);
+        }
+    }
 
     private record Handles(
             Method preset,
@@ -76,26 +134,18 @@ public final class ArcEffectsCompat {
         return HANDLES != null;
     }
 
-    /**
-     * If {@code pos} is the start of a connected horizontal or vertical ribbon run,
-     * emits ONE continuous flowing {@code trail} ribbon spanning the full attached line
-     * (left-to-right along X/Z, and top-to-bottom along Y).
-     */
     public static void emitConnectedRibbons(ServerLevel level, BlockPos pos, Block block, int rgb) {
         if (HANDLES == null) {
             return;
         }
-        // Horizontal X span (only the westernmost block emits the full left-to-right ribbon)
         if (!level.getBlockState(pos.west()).is(block) && level.getBlockState(pos.east()).is(block)) {
             BlockPos end = scan(level, pos, block, Direction.EAST);
             emitRibbonSpan(level, pos, end, Direction.UP, rgb);
         }
-        // Horizontal Z span (only the northernmost block emits the full north-to-south ribbon)
         if (!level.getBlockState(pos.north()).is(block) && level.getBlockState(pos.south()).is(block)) {
             BlockPos end = scan(level, pos, block, Direction.SOUTH);
             emitRibbonSpan(level, pos, end, Direction.UP, rgb);
         }
-        // Vertical Y span (only the top block emits ONE continuous top-to-bottom ribbon)
         if (!level.getBlockState(pos.above()).is(block) && level.getBlockState(pos.below()).is(block)) {
             BlockPos end = scan(level, pos, block, Direction.DOWN);
             emitRibbonSpan(level, pos, end, Direction.EAST, rgb);
@@ -148,7 +198,6 @@ public final class ArcEffectsCompat {
         }
     }
 
-    /** Spawns crisp electric shock arcs/sparks for powered barbed wire. */
     public static void emitShockSparks(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.5;
@@ -162,7 +211,6 @@ public final class ArcEffectsCompat {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, HANDLES != null ? 6 : 4, 0.3, 0.25, 0.3, 0.04);
     }
 
-    /** Spawns a subtle cyan energy pulse when an electric door switches mode or slides open. */
     public static void emitDoorPulse(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.0;
@@ -190,7 +238,6 @@ public final class ArcEffectsCompat {
             b = HANDLES.to.invoke(b, HANDLES.anchorAt.invoke(null, toPos));
             HANDLES.play.invoke(b, level);
         } catch (Throwable ignored) {
-            // Optional compat never crashes gameplay if Arc Effects API changes.
         }
     }
 }

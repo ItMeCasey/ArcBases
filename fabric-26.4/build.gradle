@@ -24,6 +24,8 @@ sourceSets {
     }
     test {
         java.srcDir '../common/src/test/java'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
 }
 
@@ -47,13 +49,13 @@ def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMa
 repositories {
     maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
     mavenCentral()
-    if (imcUser && imcPass) {
-        maven {
-            name = 'ItMeCasey Maven'
-            url = 'https://itmecasey.com/maven'
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        if (imcUser && imcPass) {
             credentials { username = imcUser; password = imcPass }
-            content { includeGroup 'com.itmecasey' }
         }
+        content { includeGroup 'com.itmecasey' }
     }
 }
 

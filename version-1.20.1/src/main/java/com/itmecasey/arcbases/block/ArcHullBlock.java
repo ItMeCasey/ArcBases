@@ -1,20 +1,25 @@
 package com.itmecasey.arcbases.block;
 
+import com.itmecasey.arcbases.ArcGlowColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * Seamless rounded Arc gunmetal hull block. Automatically connects on all 6 faces
- * to neighboring Arc hull pieces, ramps, pillars, and electric doors with zero manual rotation.
- */
 public class ArcHullBlock extends Block {
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -22,6 +27,7 @@ public class ArcHullBlock extends Block {
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
     public static final BooleanProperty UP = BlockStateProperties.UP;
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
+    public static final EnumProperty<ArcGlowColor> COLOR = EnumProperty.create("color", ArcGlowColor.class);
 
     public ArcHullBlock(Properties properties) {
         super(properties);
@@ -31,12 +37,29 @@ public class ArcHullBlock extends Block {
                 .setValue(EAST, false)
                 .setValue(WEST, false)
                 .setValue(UP, false)
-                .setValue(DOWN, false));
+                .setValue(DOWN, false)
+                .setValue(COLOR, ArcGlowColor.CYAN));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, COLOR);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof DyeItem dye) {
+            if (!level.isClientSide) {
+                level.setBlock(pos, state.setValue(COLOR, ArcGlowColor.fromDyeName(dye.getDyeColor().getName())), Block.UPDATE_ALL);
+                if (!player.isCreative()) {
+                    stack.shrink(1);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.use(state, level, pos, player, hand, hit);
     }
 
     @Override
@@ -59,13 +82,7 @@ public class ArcHullBlock extends Block {
     }
 
     public static boolean connectsTo(BlockState neighbor) {
-        Block b = neighbor.getBlock();
-        return b instanceof ArcHullBlock
-                || b instanceof ArcRampBlock
-                || b instanceof ArcPillarBlock
-                || b instanceof ArcElectricDoorBlock
-                || b instanceof ArcCoverBarricadeBlock
-                || b instanceof ArcJerseyBarrierBlock;
+        return neighbor.getBlock() instanceof ArcHullBlock;
     }
 
     private static BooleanProperty propertyFor(Direction dir) {
