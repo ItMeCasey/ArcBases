@@ -4,7 +4,6 @@ import com.itmecasey.arcbases.ArcForcefieldStyle;
 import com.itmecasey.arcbases.ArcGlowColor;
 import com.itmecasey.arcbases.ArcWindowAccess;
 import com.itmecasey.arcbases.ArcWindowSettings;
-import com.itmecasey.arcbases.ModContent;
 import com.itmecasey.arcbases.ModInfo;
 import com.itmecasey.arcbases.block.ArcPlacementRotation;
 import com.itmecasey.arcbases.compat.ArcEffectsCompat;
@@ -20,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -38,7 +38,7 @@ public final class ArcWindowNet {
     public record WindowSyncPayload(boolean fullClear, List<PackedEntry> entries, List<Long> removals)
             implements BarelyCorePayload {
         public static final PayloadType<WindowSyncPayload> TYPE =
-                new PayloadType<>(ModContent.id("window_sync"));
+                new PayloadType<>(ResourceLocation.tryBuild(ModInfo.ID, "window_sync"));
 
         public static final PayloadCodec<WindowSyncPayload> CODEC = PayloadCodec.of(
                 (buf, msg) -> {
@@ -96,7 +96,7 @@ public final class ArcWindowNet {
     public record WindowUpdatePayload(BlockPos pos, byte style, byte opacityPct, byte access, boolean locked, byte colorIndex)
             implements BarelyCorePayload {
         public static final PayloadType<WindowUpdatePayload> TYPE =
-                new PayloadType<>(ModContent.id("window_update"));
+                new PayloadType<>(ResourceLocation.tryBuild(ModInfo.ID, "window_update"));
 
         public static final PayloadCodec<WindowUpdatePayload> CODEC = PayloadCodec.of(
                 (buf, msg) -> {
@@ -125,7 +125,7 @@ public final class ArcWindowNet {
 
     public record RotationSyncPayload(byte turns) implements BarelyCorePayload {
         public static final PayloadType<RotationSyncPayload> TYPE =
-                new PayloadType<>(ModContent.id("window_rotation"));
+                new PayloadType<>(ResourceLocation.tryBuild(ModInfo.ID, "window_rotation"));
 
         public static final PayloadCodec<RotationSyncPayload> CODEC = PayloadCodec.of(
                 (buf, msg) -> buf.writeByte(msg.turns),
