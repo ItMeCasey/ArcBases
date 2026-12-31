@@ -18,6 +18,7 @@ sourceSets {
     main {
         java.srcDir '../common/src/main/java'
         java.srcDir '../version-26x/src/main/java'
+        resources.srcDir '../neoforge-26.3/src/main/resources'
         resources.srcDir '../common/src/main/resources'
         // The headless self test only exists with -PdevTools; release jars never contain it.
         if (project.hasProperty('devTools')) {

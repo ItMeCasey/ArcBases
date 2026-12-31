@@ -20,6 +20,7 @@ sourceSets {
             java.srcDir 'src/dev/java'
         }
         resources.srcDir '../version-1.21.1/src/main/resources'
+        resources.srcDir '../neoforge-26.3/src/main/resources'
         resources.srcDir '../common/src/main/resources'
     }
     test {

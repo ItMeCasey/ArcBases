@@ -75,7 +75,7 @@ public class ArcFacingBlock extends Block {
         Direction base = clicked.getAxis().isHorizontal()
                 ? clicked
                 : context.getHorizontalDirection().getOpposite();
-        return defaultBlockState().setValue(FACING, ArcPlacementRotation.apply(base));
+        return defaultBlockState().setValue(FACING, ArcPlacementRotation.apply(base, context.getPlayer()));
     }
 
     @Override

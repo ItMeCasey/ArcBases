@@ -72,7 +72,7 @@ public class ArcElectricDoorBlock extends Block implements EntityBlock {
             return null;
         }
         return defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(FACING, ArcPlacementRotation.apply(context.getHorizontalDirection().getOpposite(), context.getPlayer()))
                 .setValue(HALF, DoubleBlockHalf.LOWER)
                 .setValue(OPEN, false);
     }
@@ -92,7 +92,7 @@ public class ArcElectricDoorBlock extends Block implements EntityBlock {
             BlockPos other = half == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
             BlockState otherState = level.getBlockState(other);
             if (otherState.is(this) && otherState.getValue(HALF) != half) {
-                if (!player.isCreative() && half == DoubleBlockHalf.UPPER) {
+                if (!player.isCreative() && half == DoubleBlockHalf.UPPER && player.hasCorrectToolForDrops(otherState)) {
                     Block.dropResources(otherState, level, other, level.getBlockEntity(other), player, player.getMainHandItem());
                 }
                 level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);

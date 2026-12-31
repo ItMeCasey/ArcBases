@@ -6,6 +6,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +29,7 @@ public final class ArcEffectsCompat {
     private static volatile Consumer<BlockPos> forcefieldSettingsHook;
     private static volatile Consumer<BlockPos> windowConfigOpener;
     private static volatile WindowUpdateSender windowUpdateSender;
+    private static volatile IntConsumer rotationSyncSender;
 
     @FunctionalInterface
     public interface WindowUpdateSender {
@@ -69,6 +71,17 @@ public final class ArcEffectsCompat {
         WindowUpdateSender sender = windowUpdateSender;
         if (sender != null && pos != null) {
             sender.send(pos, style, opacityPct, access, locked, colorIndex);
+        }
+    }
+
+    public static void setRotationSyncSender(IntConsumer sender) {
+        rotationSyncSender = sender;
+    }
+
+    public static void sendRotationSync(int turns) {
+        IntConsumer sender = rotationSyncSender;
+        if (sender != null) {
+            sender.accept(turns);
         }
     }
 

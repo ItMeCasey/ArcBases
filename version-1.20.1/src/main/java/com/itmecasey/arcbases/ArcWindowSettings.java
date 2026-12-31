@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -94,13 +95,31 @@ public final class ArcWindowSettings {
         return get(level, pos).locked();
     }
 
+    public static boolean canEdit(BlockGetter level, BlockPos pos, Player player) {
+        if (player == null) {
+            return false;
+        }
+        if (player.isCreative()) {
+            return true;
+        }
+        Entry existing = get(level, pos);
+        if (existing.owner() != null) {
+            return existing.owner().equals(player.getUUID());
+        }
+        return !existing.locked();
+    }
+
     public static void clearClient() {
         CLIENT_CACHE.clear();
     }
 
     public static void applyClientSync(boolean fullClear, Map<Long, Entry> updates, Collection<Long> removals) {
         if (fullClear) {
+            Set<Long> prevKeys = new HashSet<>(CLIENT_CACHE.keySet());
             CLIENT_CACHE.clear();
+            for (Long oldKey : prevKeys) {
+                ArcEffectsCompat.markForcefieldDirty(BlockPos.of(oldKey));
+            }
         }
         if (removals != null) {
             for (Long key : removals) {
@@ -109,16 +128,12 @@ public final class ArcWindowSettings {
             }
         }
         if (updates != null && !updates.isEmpty()) {
-            BlockPos sample = null;
             for (Map.Entry<Long, Entry> e : updates.entrySet()) {
                 CLIENT_CACHE.put(e.getKey(), e.getValue());
-                if (sample == null) {
-                    sample = BlockPos.of(e.getKey());
-                }
             }
             if (fullClear) {
-                if (sample != null) {
-                    ArcEffectsCompat.markForcefieldDirty(sample);
+                for (Long key : updates.keySet()) {
+                    ArcEffectsCompat.markForcefieldDirty(BlockPos.of(key));
                 }
             } else {
                 for (Long key : updates.keySet()) {
@@ -232,30 +247,31 @@ public final class ArcWindowSettings {
     }
 
     /** Server-side application of style, opacity, access, lock, and optional BlockState color across a connected window. */
-    public static void applyServerConnected(ServerLevel level, BlockPos start,
-                                            ArcForcefieldStyle style, float opacity,
-                                            ArcWindowAccess access, boolean locked,
-                                            ArcGlowColor newColor, UUID actor, boolean isCreative) {
+    public static boolean applyServerConnected(ServerLevel level, BlockPos start,
+                                               ArcForcefieldStyle style, float opacity,
+                                               ArcWindowAccess access, boolean locked,
+                                               ArcGlowColor newColor, UUID actor, boolean isCreative) {
         if (level == null || start == null || !level.isLoaded(start)) {
-            return;
+            return false;
         }
         BlockState startState = level.getBlockState(start);
         if (!isWindowBlock(startState)) {
-            return;
+            return false;
         }
         ServerStore store = serverStore;
         if (store == null) {
-            return;
+            return false;
         }
         Entry existing = store.get(level, start);
-        if (!isCreative && existing.owner() != null && !existing.owner().equals(actor)) {
-            return;
+        if (!isCreative && ((existing.owner() != null && !existing.owner().equals(actor))
+                || (existing.owner() == null && existing.locked()))) {
+            return false;
         }
         UUID owner = existing.owner() != null ? existing.owner() : actor;
         Entry updated = new Entry(style, clampOpacity(opacity), access, locked, owner);
         Set<BlockPos> connected = collectConnected(level, start);
         if (connected.isEmpty()) {
-            return;
+            return false;
         }
         if (newColor != null) {
             for (BlockPos cur : connected) {
@@ -269,6 +285,7 @@ public final class ArcWindowSettings {
         }
         store.putAll(level, connected, updated);
         ArcBasesScriptApi.fireWindowConfigure(level, start, updated);
+        return true;
     }
 
     /** Optimistic client-side preview while dragging GUI controls; authoritative state arrives from server sync. */

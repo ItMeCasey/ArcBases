@@ -48,7 +48,7 @@ public class ArcFloorHatchBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, ArcPlacementRotation.apply(context.getHorizontalDirection().getOpposite()));
+        return defaultBlockState().setValue(FACING, ArcPlacementRotation.apply(context.getHorizontalDirection().getOpposite(), context.getPlayer()));
     }
 
     @Override

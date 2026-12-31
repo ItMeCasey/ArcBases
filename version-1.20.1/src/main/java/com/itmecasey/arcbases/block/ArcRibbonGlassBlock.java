@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -90,6 +91,12 @@ public class ArcRibbonGlassBlock extends GlassBlock {
                                  Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof DyeItem dye) {
+            if (!ArcWindowSettings.canEdit(level, pos, player)) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(Component.translatable("message.arcbases.window_not_owner"), true);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (!level.isClientSide) {
                 ArcGlowColor next = ArcGlowColor.fromDyeName(dye.getDyeColor().getName());
                 if (player.isShiftKeyDown()) {
@@ -105,9 +112,17 @@ public class ArcRibbonGlassBlock extends GlassBlock {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (stack.isEmpty() && player.isShiftKeyDown() && level.isClientSide && ArcEffectsCompat.isForcefieldActive()) {
-            ArcEffectsCompat.openWindowConfig(pos);
-            return InteractionResult.SUCCESS;
+        if (stack.isEmpty() && player.isShiftKeyDown()) {
+            if (!ArcWindowSettings.canEdit(level, pos, player)) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(Component.translatable("message.arcbases.window_not_owner"), true);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (level.isClientSide) {
+                ArcEffectsCompat.openWindowConfig(pos);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.use(state, level, pos, player, hand, hit);
     }
@@ -173,6 +188,14 @@ public class ArcRibbonGlassBlock extends GlassBlock {
         if (level.isClientSide) {
             ArcEffectsCompat.markForcefieldDirty(pos);
         }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            ArcWindowSettings.onBlockBroken(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

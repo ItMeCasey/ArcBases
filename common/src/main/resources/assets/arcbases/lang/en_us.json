@@ -32,5 +32,8 @@
   "message.arcbases.door_mode": "Door mode: %s",
   "message.arcbases.door_locked": "Door locked (no power or owner-only)",
   "message.arcbases.door_color": "Glow color: %s",
-  "message.arcbases.not_owner": "Only the owner can change this door."
+  "message.arcbases.not_owner": "Only the owner can change this door.",
+  "message.arcbases.window_not_owner": "Only the owner can change this window.",
+  "key.categories.arcbases": "Arc Bases",
+  "key.arcbases.rotate": "Rotate Block Orientation"
 }

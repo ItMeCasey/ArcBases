@@ -10,7 +10,6 @@ import com.itmecasey.arcbases.block.ArcRampBlock;
 import com.itmecasey.arcbases.block.ArcRibbonGlassBlock;
 import com.itmecasey.arcbases.block.ArcRibbonPaneBlock;
 import com.itmecasey.arcbases.block.ArcSandbagBlock;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,7 +17,6 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -37,8 +35,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.IEventBus;
-// core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+// core-bypass: SubmitCustomGeometryEvent has no BarelyCore hook yet
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
@@ -48,17 +45,11 @@ import org.joml.Matrix4f;
  * with per-BlockState caching so building incurs near-zero per-frame GC overhead.
  */
 public final class ArcGhostPreview {
-    // core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
-    private static final KeyMapping ROTATE_KEY = new KeyMapping(
-            "key.arcbases.rotate",
-            InputConstants.KEY_R,
-            KeyMapping.Category.MISC
-    );
     private static final float GHOST_ALPHA = 0.45F;
     private static final Direction[] DIRS = Direction.values();
     private static final QuadInstance GHOST_QUAD = createGhostQuad();
     private static final Map<BlockState, CachedPreview> CACHE = new IdentityHashMap<>();
-    private static boolean rotateWasDown;
+    private static Object lastModelSet;
 
     private record CachedPreview(List<BlockStateModelPart> parts, float arrowY) {
     }
@@ -75,25 +66,23 @@ public final class ArcGhostPreview {
     }
 
     public static void register(IEventBus modBus) {
-        modBus.addListener(ArcGhostPreview::onRegisterKeys);
         // core-bypass: SubmitCustomGeometryEvent has no BarelyCore hook yet
         NeoForge.EVENT_BUS.addListener(ArcGhostPreview::onSubmitGeometry);
     }
 
-    // core-bypass: temporary until shared ghost preview + rotate key move into BarelyCore
-    private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
-        event.register(ROTATE_KEY);
-    }
-
-    @SuppressWarnings("deprecation")
     private static CachedPreview getPreview(Minecraft mc, BlockState state, BlockPos pos) {
+        var modelSet = mc.getModelManager().getBlockStateModelSet();
+        if (modelSet != lastModelSet) {
+            CACHE.clear();
+            lastModelSet = modelSet;
+        }
         CachedPreview cached = CACHE.get(state);
         if (cached != null) {
             return cached;
         }
-        BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(state);
+        BlockStateModel model = modelSet.get(state);
         List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42L), parts);
+        model.collectParts(mc.level, pos, state, RandomSource.create(42L), parts);
         List<AABB> boxes = state.getShape(mc.level, pos, CollisionContext.of(mc.player)).toAabbs();
         double maxY = 1.0;
         if (!boxes.isEmpty()) {
@@ -112,10 +101,6 @@ public final class ArcGhostPreview {
 
     private static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean down = ROTATE_KEY.isDown();
-        boolean pressed = down && !rotateWasDown;
-        rotateWasDown = down;
-
         if (!mc.mouseHandler.isMouseGrabbed() || !mc.isWindowActive() || mc.player == null || mc.level == null
                 || mc.player.isSpectator()) {
             return;
@@ -136,9 +121,6 @@ public final class ArcGhostPreview {
         }
         Block block = held.getBlock();
         boolean rotatable = isRotatable(block);
-        if (pressed && rotatable) {
-            ArcPlacementRotation.step(mc.player.isShiftKeyDown() ? 3 : 1);
-        }
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
             return;
         }
@@ -148,7 +130,7 @@ public final class ArcGhostPreview {
             return;
         }
         Direction base = face.getAxis().isHorizontal() ? face : mc.player.getDirection().getOpposite();
-        Direction facing = ArcPlacementRotation.apply(base);
+        Direction facing = ArcPlacementRotation.apply(base, mc.player);
         BlockState state = block.defaultBlockState();
         if (block instanceof ArcFacingBlock) {
             state = state.setValue(ArcFacingBlock.FACING, facing);
@@ -174,7 +156,7 @@ public final class ArcGhostPreview {
                 }
             }
             if (axis == null) {
-                int rot = ArcPlacementRotation.getTurns();
+                int rot = ArcPlacementRotation.getTurns(mc.player);
                 if (rot == 1) {
                     axis = Direction.Axis.X;
                 } else if (rot == 2) {

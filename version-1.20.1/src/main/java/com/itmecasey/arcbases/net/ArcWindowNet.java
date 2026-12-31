@@ -6,6 +6,7 @@ import com.itmecasey.arcbases.ArcWindowAccess;
 import com.itmecasey.arcbases.ArcWindowSettings;
 import com.itmecasey.arcbases.ModContent;
 import com.itmecasey.arcbases.ModInfo;
+import com.itmecasey.arcbases.block.ArcPlacementRotation;
 import com.itmecasey.arcbases.compat.ArcEffectsCompat;
 import com.itmecasey.barelycore.api.network.BarelyCorePayload;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
@@ -122,6 +123,21 @@ public final class ArcWindowNet {
         }
     }
 
+    public record RotationSyncPayload(byte turns) implements BarelyCorePayload {
+        public static final PayloadType<RotationSyncPayload> TYPE =
+                new PayloadType<>(ModContent.id("window_rotation"));
+
+        public static final PayloadCodec<RotationSyncPayload> CODEC = PayloadCodec.of(
+                (buf, msg) -> buf.writeByte(msg.turns),
+                buf -> new RotationSyncPayload(buf.readByte())
+        );
+
+        @Override
+        public PayloadType<? extends BarelyCorePayload> type() {
+            return TYPE;
+        }
+    }
+
     private ArcWindowNet() {
     }
 
@@ -153,7 +169,7 @@ public final class ArcWindowNet {
             ArcGlowColor color = (msg.colorIndex() >= 0 && msg.colorIndex() < DYE_NAMES.length)
                     ? ArcGlowColor.fromDyeName(DYE_NAMES[msg.colorIndex()])
                     : null;
-            ArcWindowSettings.applyServerConnected(
+            boolean applied = ArcWindowSettings.applyServerConnected(
                     sl,
                     pos,
                     ArcForcefieldStyle.fromOrdinal(msg.style()),
@@ -164,6 +180,22 @@ public final class ArcWindowNet {
                     player.getUUID(),
                     player.isCreative()
             );
+            if (!applied && sl.isLoaded(pos)) {
+                ArcWindowSettings.Entry auth = ArcWindowSavedData.get(sl).getEntry(pos);
+                if (auth.isDefault()) {
+                    BarelyCorePayloads.sendToPlayer(player,
+                            new WindowSyncPayload(false, Collections.emptyList(), Collections.singletonList(pos.asLong())));
+                } else {
+                    BarelyCorePayloads.sendToPlayer(player,
+                            new WindowSyncPayload(false, Collections.singletonList(pack(pos.asLong(), auth)), Collections.emptyList()));
+                }
+            }
+        });
+
+        BarelyCorePayloads.playToServer(RotationSyncPayload.TYPE, RotationSyncPayload.CODEC, (msg, player) -> {
+            if (player != null) {
+                ArcPlacementRotation.setServerTurns(player.getUUID(), Byte.toUnsignedInt(msg.turns()));
+            }
         });
 
         ArcWindowSettings.setServerStore(new ArcWindowSettings.ServerStore() {
@@ -213,6 +245,9 @@ public final class ArcWindowNet {
                         locked,
                         (byte) colorIndex
                 ))
+        );
+        ArcEffectsCompat.setRotationSyncSender(turns ->
+                BarelyCorePayloads.sendToServer(new RotationSyncPayload((byte) (turns & 3)))
         );
     }
 

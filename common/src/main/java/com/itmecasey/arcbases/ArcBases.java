@@ -52,7 +52,10 @@ public final class ArcBases {
             return true;
         });
 
-        BarelyCoreEvents.playerJoin(ArcBases::syncWindowsToPlayer);
+        BarelyCoreEvents.playerJoin(player -> {
+            com.itmecasey.arcbases.block.ArcPlacementRotation.clearServer(player.getUUID());
+            syncWindowsToPlayer(player);
+        });
         BarelyCoreEvents.playerChangeDimension(ArcBases::syncWindowsToPlayer);
         BarelyCoreEvents.playerRespawn((player, conqueredEnd) -> syncWindowsToPlayer(player));
 

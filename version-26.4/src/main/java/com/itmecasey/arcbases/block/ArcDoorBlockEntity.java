@@ -134,8 +134,7 @@ public class ArcDoorBlockEntity extends BlockEntity {
         }
 
         boolean powered = be.isPowered();
-        boolean redstone = (be.mode == DoorMode.REDSTONE)
-                && (level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()));
+        boolean redstone = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
         boolean nearby = false;
         if (powered && be.mode == DoorMode.PROXIMITY) {
             if (((level.getGameTime() + pos.hashCode()) % 5) == 0 || be.cachedProximityBox == null) {
@@ -227,7 +226,17 @@ public class ArcDoorBlockEntity extends BlockEntity {
             owner = null;
         }
         mode = DoorMode.fromId(in.getStringOr(TAG_MODE, DoorMode.PROXIMITY.id()));
+        ArcGlowColor prevColor = glowColor;
         glowColor = ArcGlowColor.fromDyeName(in.getStringOr(TAG_COLOR, ArcGlowColor.CYAN.id()));
+        if (glowColor != prevColor && level != null && level.isClientSide()) {
+            BlockState cur = getBlockState();
+            level.sendBlockUpdated(worldPosition, cur, cur, Block.UPDATE_ALL_IMMEDIATE);
+            BlockPos above = worldPosition.above();
+            BlockState up = level.getBlockState(above);
+            if (up.getBlock() instanceof ArcElectricDoorBlock) {
+                level.sendBlockUpdated(above, up, up, Block.UPDATE_ALL_IMMEDIATE);
+            }
+        }
         manualOpen = in.getBooleanOr(TAG_MANUAL_OPEN, false);
         open = in.getBooleanOr(TAG_OPEN, false);
         String statusStr = in.getStringOr(TAG_STATUS, DoorStateLogic.StatusColor.RED.name());

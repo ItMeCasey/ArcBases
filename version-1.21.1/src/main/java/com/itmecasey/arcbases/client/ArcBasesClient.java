@@ -6,20 +6,32 @@ import com.itmecasey.arcbases.ModContent;
 import com.itmecasey.arcbases.ModInfo;
 import com.itmecasey.arcbases.block.ArcCoverBarricadeBlock;
 import com.itmecasey.arcbases.block.ArcDoorBlockEntity;
+import com.itmecasey.arcbases.block.ArcElectricDoorBlock;
 import com.itmecasey.arcbases.block.ArcFacingBlock;
 import com.itmecasey.arcbases.block.ArcHullBlock;
 import com.itmecasey.arcbases.block.ArcLightStripBlock;
+import com.itmecasey.arcbases.block.ArcPlacementRotation;
 import com.itmecasey.arcbases.compat.ArcEffectsCompat;
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Consumer;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
  * Shared client bootstrap across 1.20.1 / 1.21.1 loaders.
  */
 public final class ArcBasesClient {
+    // core-bypass: passed directly to BarelyCoreClient.keyMapping
+    private static final KeyMapping ROTATE_KEY = new KeyMapping(
+            "key.arcbases.rotate",
+            InputConstants.KEY_R,
+            "key.categories.arcbases"
+    );
     private static boolean initialized;
 
     private ArcBasesClient() {
@@ -33,6 +45,12 @@ public final class ArcBasesClient {
         initialized = true;
 
         BarelyCoreClient.configScreen(ModInfo.ID);
+        BarelyCoreClient.keyMapping(ROTATE_KEY, mc -> {
+            if (mc.player != null && !mc.player.isSpectator()) {
+                int next = ArcPlacementRotation.stepClient(mc.player.isShiftKeyDown() ? 3 : 1);
+                ArcEffectsCompat.sendRotationSync(next);
+            }
+        });
 
         BarelyCoreClient.blockColor(propColor(ArcHullBlock.COLOR), () -> ModContent.ARC_HULL);
         BarelyCoreClient.blockColor(propColor(ArcFacingBlock.COLOR),
@@ -58,6 +76,7 @@ public final class ArcBasesClient {
 
         BarelyCoreClient.tick(mc -> ArcForcefieldClient.onClientTick());
         BarelyCoreClient.clientLeave(() -> {
+            ArcPlacementRotation.resetClient();
             ArcWindowSettings.clearClient();
             ArcForcefieldClient.clear();
         });
@@ -75,10 +94,14 @@ public final class ArcBasesClient {
 
     private static BlockColor doorColor() {
         return (state, level, pos, tintIndex) -> {
-            if (tintIndex == 0 && level != null && pos != null
-                    && level.getBlockEntity(pos) instanceof ArcDoorBlockEntity be) {
-                ArcGlowColor c = be.glowColor();
-                return c == ArcGlowColor.CYAN ? 0xFFFFFFFF : c.baseRgb();
+            if (tintIndex == 0 && level != null && pos != null) {
+                BlockPos bePos = (state.hasProperty(ArcElectricDoorBlock.HALF)
+                        && state.getValue(ArcElectricDoorBlock.HALF) == DoubleBlockHalf.UPPER)
+                        ? pos.below() : pos;
+                if (level.getBlockEntity(bePos) instanceof ArcDoorBlockEntity be) {
+                    ArcGlowColor c = be.glowColor();
+                    return c == ArcGlowColor.CYAN ? 0xFFFFFFFF : c.baseRgb();
+                }
             }
             return 0xFFFFFFFF;
         };

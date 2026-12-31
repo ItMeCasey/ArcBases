@@ -154,9 +154,9 @@ public final class ArcWindowConfigScreen extends CoreScreen {
 
     private void pushUpdate(int changedColorIdx) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) {
+        if (mc.level != null && mc.player != null && ArcWindowSettings.canEdit(mc.level, targetPos, mc.player)) {
             ArcWindowSettings.previewClientConnected(mc.level, targetPos, style, opacityPct / 100.0F, access, locked,
-                    mc.player != null ? mc.player.getUUID() : null);
+                    mc.player.getUUID());
         }
         ArcEffectsCompat.sendWindowUpdate(targetPos, style, opacityPct, access, locked, changedColorIdx);
     }
